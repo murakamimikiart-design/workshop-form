@@ -127,6 +127,11 @@
   .hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
   [hidden] { display: none !important; }
   .hero { display: block; width: 100%; height: auto; border-radius: 10px; margin: 8px 0 12px; background: #e9e9e9; }
+  .hero.top { margin: 0 0 4px; border-radius: 14px; }
+  .side { width: 42%; max-width: 220px; height: auto; border-radius: 10px; margin: 6px 0 8px; }
+  .side.right { float: right; margin-left: 12px; }
+  .side.left { float: left; margin-right: 12px; }
+  #top::after { content: ""; display: block; clear: both; }
   .done h2 { font-size: 1.35em; }
   .footer { margin-top: 32px; font-size: 0.85em; color: var(--muted); }
 </style>
@@ -138,17 +143,19 @@
   </noscript>
 
   <!-- ===== 最初の説明 ===== -->
+  <video id="hachi" class="hero top" src="media/hachi.mp4" poster="media/hachi.jpg" width="500" height="332"
+    muted loop playsinline autoplay preload="metadata"
+    aria-label="黒い粘土の犬の彫刻が、ゆっくり溶けて、平たくなっていく映像"></video>
   <section id="top" class="card" data-speak="intro">
     <h1><ruby>柔<rt>やわ</rt></ruby>らかい<ruby>彫刻<rt>ちょうこく</rt></ruby>、ゆっくり<ruby>溶<rt>と</rt></ruby>ける</h1>
     <p class="sub"><ruby>話<rt>はな</rt></ruby>しながら、<ruby>手<rt>て</rt></ruby>を<ruby>動<rt>うご</rt></ruby>かすワークショップ</p>
-    <video id="hachi" class="hero" src="media/hachi.mp4" poster="media/hachi.jpg" width="500" height="332"
-      muted loop playsinline autoplay preload="metadata"
-      aria-label="黒い粘土の犬の彫刻が、ゆっくり溶けて、平たくなっていく映像"></video>
     <p><button type="button" class="speak" data-audio="intro"></button></p>
     <p>テーブルをかこんで、おしゃべりをします。</p>
     <p><ruby>話<rt>はな</rt></ruby>した<ruby>言葉<rt>ことば</rt></ruby>は、<ruby>画面<rt>がめん</rt></ruby>に<ruby>文字<rt>もじ</rt></ruby>や<ruby>絵<rt>え</rt></ruby>として<ruby>映<rt>うつ</rt></ruby>ります。</p>
+    <img class="side right" src="media/putty.jpg" width="600" height="600" alt="両手で、緑色のやわらかい粘土をのばしている写真">
     <p>この<ruby>机<rt>つくえ</rt></ruby>の<ruby>上<rt>うえ</rt></ruby>を「ひとつの<ruby>世界<rt>せかい</rt></ruby>」と<ruby>考<rt>かんが</rt></ruby>えて、その<ruby>世界<rt>せかい</rt></ruby>にあるものを、やわらかい<ruby>粘土<rt>ねんど</rt></ruby>（セラピーパテ）で<ruby>作<rt>つく</rt></ruby>ります。</p>
     <p><ruby>粘土<rt>ねんど</rt></ruby>は、ゆっくりと<ruby>溶<rt>と</rt></ruby>けて、<ruby>平<rt>ひら</rt></ruby>たくなっていきます。</p>
+    <img class="side left" src="media/table.jpg" width="600" height="388" alt="白いテーブルに、気球や太陽の絵が描かれ、黄色い粘土が気球のかごになっている写真">
     <p><ruby>手<rt>て</rt></ruby>を<ruby>動<rt>うご</rt></ruby>かしているときは、<ruby>完成<rt>かんせい</rt></ruby>をめざさなくて<ruby>大丈夫<rt>だいじょうぶ</rt></ruby>です。テーブルの<ruby>上<rt>うえ</rt></ruby>で<ruby>足<rt>た</rt></ruby>りないものを<ruby>描<rt>か</rt></ruby>き<ruby>足<rt>た</rt></ruby>すこともできます。</p>
     <p><ruby>話<rt>はな</rt></ruby>しながら、いっしょに<ruby>時間<rt>じかん</rt></ruby>をつくっていきましょう。</p>
     <p><ruby>言葉<rt>ことば</rt></ruby>に<ruby>頼<rt>たよ</rt></ruby>らず、<ruby>手<rt>て</rt></ruby>を<ruby>動<rt>うご</rt></ruby>かすだけの<ruby>参加<rt>さんか</rt></ruby>も<ruby>歓迎<rt>かんげい</rt></ruby>します。</p>
