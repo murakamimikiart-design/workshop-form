@@ -1,0 +1,670 @@
+<!DOCTYPE html>
+<!--
+  このファイルは「元の原稿」です。直したら、build.py を実行すると
+  index.html（公開用）と audio/（読み上げ音声）が作り直されます。
+  ⟦漢字|よみ⟧ … ルビを振る（読み上げも「よみ」で読む）
+  ⟦漢字|ルビ|よみ⟧ … ルビと読み上げを別にする
+  ⟪表示|よみ⟫ … ルビは振らず、読み上げだけ「よみ」で読む（数字・英語など）
+-->
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<title>ワークショップ申し込み</title>
+<style>
+  :root {
+    --bg: #fffdf6;
+    --card: #ffffff;
+    --text: #141414;
+    --muted: #3a3a3a;
+    --line: #5a5a5a;
+    --primary: #0a4a85;
+    --primary-text: #ffffff;
+    --pick: #e3efff;
+    --note: #fff4d6;
+    --error: #a4001d;
+    --error-bg: #ffe9ec;
+    --focus: #e06c00;
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: "BIZ UDPGothic", "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", "Meiryo", sans-serif;
+    font-size: 20px;
+    line-height: 2.1;
+  }
+  main { max-width: 640px; margin: 0 auto; padding: 16px 16px 80px; }
+  rt { font-size: 0.55em; color: var(--muted); }
+  h1 rt, h2 rt { font-size: 0.45em; }
+  h1 { font-size: 1.45em; line-height: 1.8; margin: 8px 0 0; }
+  .sub { font-size: 1.05em; font-weight: bold; margin: 0 0 8px; }
+  h2 { font-size: 1.2em; line-height: 1.9; margin: 0 0 4px; }
+  p { margin: 0 0 12px; }
+  .card {
+    background: var(--card);
+    border: 2px solid var(--line);
+    border-radius: 14px;
+    padding: 16px;
+    margin: 20px 0;
+  }
+  .card.note { background: var(--note); }
+  .head { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; margin-bottom: 8px; }
+  .num {
+    display: inline-block; min-width: 1.6em; text-align: center;
+    background: var(--text); color: #fff; border-radius: 6px;
+    margin-right: 6px; line-height: 1.6; font-size: 0.9em;
+  }
+  .badge {
+    display: inline-block; font-size: 0.75em; line-height: 1.5;
+    border: 2px solid var(--error); color: var(--error);
+    border-radius: 6px; padding: 0 6px; margin-left: 6px; vertical-align: middle; font-weight: bold;
+  }
+  .badge.opt { border-color: var(--muted); color: var(--muted); }
+  .hint { color: var(--muted); font-size: 0.9em; }
+  dl { margin: 0; }
+  dt { font-weight: bold; margin-top: 8px; }
+  dd { margin: 0 0 4px; }
+  ul { margin: 0 0 12px; padding-left: 1.3em; }
+
+  /* よみあげボタン */
+  .speak {
+    flex: none;
+    display: inline-flex; align-items: center; gap: 6px;
+    min-height: 52px; padding: 4px 14px;
+    border: 2px solid var(--primary); border-radius: 999px;
+    background: #fff; color: var(--primary);
+    font: inherit; font-size: 0.85em; font-weight: bold; line-height: 1.3;
+    cursor: pointer;
+  }
+  .speak svg { width: 24px; height: 24px; }
+  .speak.playing { background: var(--primary); color: var(--primary-text); }
+
+  /* 選択肢 */
+  .choices { display: grid; gap: 10px; margin-top: 8px; }
+  .choice {
+    display: flex; align-items: center; gap: 14px;
+    min-height: 64px; padding: 8px 14px;
+    border: 2px solid var(--line); border-radius: 12px;
+    background: #fff; cursor: pointer; line-height: 1.8;
+  }
+  .choice input { width: 30px; height: 30px; flex: none; margin: 0; accent-color: var(--primary); }
+  .choice.on { border-color: var(--primary); border-width: 4px; padding: 6px 12px; background: var(--pick); font-weight: bold; }
+  .choice.big { min-height: 84px; font-size: 1.05em; }
+
+  input[type=text], input[type=tel], input[type=email], textarea {
+    width: 100%; font: inherit; font-size: 1em; line-height: 1.5;
+    padding: 12px; min-height: 60px;
+    border: 2px solid var(--line); border-radius: 10px; background: #fff; color: var(--text);
+  }
+  textarea { min-height: 140px; }
+  .field-label { display: block; font-weight: bold; margin-top: 10px; }
+  :focus-visible { outline: 4px solid var(--focus); outline-offset: 2px; }
+
+  .err {
+    display: none; margin-top: 10px; padding: 8px 12px;
+    background: var(--error-bg); color: var(--error); border-left: 6px solid var(--error);
+    font-weight: bold; border-radius: 6px;
+  }
+  .err.show { display: block; }
+  .card.has-err { border-color: var(--error); border-width: 3px; }
+
+  .submit {
+    display: block; width: 100%; min-height: 72px; margin-top: 24px;
+    border: none; border-radius: 14px;
+    background: var(--primary); color: var(--primary-text);
+    font: inherit; font-size: 1.15em; font-weight: bold; cursor: pointer;
+  }
+  .submit rt { color: var(--primary-text); font-size: 0.5em; }
+  .submit { line-height: 2.2; }
+  .submit[aria-disabled=true] { background: #8a8a8a; }
+  .submit:disabled { background: #8a8a8a; }
+  .after-submit { margin-top: 8px; }
+  .hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+  [hidden] { display: none !important; }
+  .done h2 { font-size: 1.35em; }
+  .footer { margin-top: 32px; font-size: 0.85em; color: var(--muted); }
+</style>
+</head>
+<body>
+<main>
+  <noscript>
+    <div class="card note"><p>このページは JavaScript を<ruby>使<rt>つか</rt></ruby>います。<ruby>設定<rt>せってい</rt></ruby>で<ruby>有効<rt>ゆうこう</rt></ruby>にしてください。</p></div>
+  </noscript>
+
+  <!-- ===== 最初の説明 ===== -->
+  <section id="top" class="card" data-speak="intro">
+    <h1>⟦柔|やわ⟧らかい⟦彫刻|ちょうこく⟧、ゆっくり⟦溶|と⟧ける</h1>
+    <p class="sub">⟦話|はな⟧しながら、⟦手|て⟧を⟦動|うご⟧かすワークショップ</p>
+    <p><button type="button" class="speak" data-audio="intro"></button></p>
+    <p>テーブルをかこんで、おしゃべりをします。</p>
+    <p>⟦話|はな⟧した⟦言葉|ことば⟧は、⟦画面|がめん⟧に⟦文字|もじ⟧や⟦絵|え⟧として⟦映|うつ⟧ります。</p>
+    <p>この⟦机|つくえ⟧の⟦上|うえ⟧を「ひとつの⟦世界|せかい⟧」と⟦考|かんが⟧えて、その⟦世界|せかい⟧にあるものを、やわらかい⟦粘土|ねんど⟧（セラピーパテ）で⟦作|つく⟧ります。</p>
+    <p>⟦粘土|ねんど⟧は、ゆっくりと⟦溶|と⟧けて、⟦平|ひら⟧たくなっていきます。</p>
+    <p>⟦手|て⟧を⟦動|うご⟧かしているときは、⟦完成|かんせい⟧をめざさなくて⟦大丈夫|だいじょうぶ⟧です。テーブルの⟦上|うえ⟧で⟦足|た⟧りないものを⟦描|か⟧き⟦足|た⟧すこともできます。</p>
+    <p>⟦話|はな⟧しながら、いっしょに⟦時間|じかん⟧をつくっていきましょう。</p>
+    <p>⟦言葉|ことば⟧に⟦頼|たよ⟧らず、⟦手|て⟧を⟦動|うご⟧かすだけの⟦参加|さんか⟧も⟦歓迎|かんげい⟧します。</p>
+  </section>
+
+  <section class="card" data-speak="info">
+    <div class="head">
+      <h2>ワークショップの⟦内容|ないよう⟧</h2>
+      <button type="button" class="speak" data-audio="info"></button>
+    </div>
+    <dl>
+      <dt>⟦日時|にちじ⟧</dt>
+      <dd>⟪2027|にせんにじゅうなな⟫⟦年|ねん⟧ ⟪3|さん⟫⟦月|がつ⟧⟪6|むい⟫⟦日|か⟧（⟦土|ど|どようび⟧）<br>⟪14:00〜16:30|じゅうよじから、じゅうろくじはん⟫（⟦開場|かいじょう⟧ ⟪13:30|じゅうさんじはん⟫）</dd>
+      <dt>⟦場所|ばしょ⟧</dt>
+      <dd>⟦京都光華大学|きょうとこうかだいがく⟧ ⟦慈光館|じこうかん⟧ ⟪6|ろっ⟫⟦階|かい⟧ ⟦太子堂|たいしどう⟧</dd>
+      <dt>⟦参加費|さんかひ⟧</dt>
+      <dd>⟦無料|むりょう⟧</dd>
+      <dt>⟦募集人数|ぼしゅうにんずう⟧</dt>
+      <dd>⟪8|はち⟫⟦名|めい⟧・⟦先着順|せんちゃくじゅん⟧</dd>
+      <dt>⟦対象|たいしょう⟧</dt>
+      <dd>⟪10|じゅう⟫⟦代|だい⟧から⟪40|よんじゅう⟫⟦代|だい⟧までの⟦方|かた⟧（⟦失語症|しつごしょう⟧のある⟦方|かた⟧、⟦失語症|しつごしょう⟧サポーター、⟦作業療法士|さぎょうりょうほうし⟧、⟦言語聴覚士|げんごちょうかくし⟧など）<br>⟪18|じゅうはっ⟫⟦歳|さい⟧より⟦下|した⟧の⟦方|かた⟧は、⟦保護者|ほごしゃ⟧の⟦同意|どうい⟧も⟦必要|ひつよう⟧です。</dd>
+      <dt>アクセス</dt>
+      <dd>⟦京都駅|きょうとえき⟧から ⟦市|し⟧バス・⟦京阪|けいはん⟧バス「⟦光華学園前|こうかがくえんまえ⟧」⟦下車|げしゃ⟧すぐ<br>⟦阪急電車|はんきゅうでんしゃ⟧「⟦西京極駅|にしきょうごくえき⟧」から ⟦徒歩|とほ⟧ ⟪10|じっ⟫⟦分|ぷん⟧</dd>
+      <dt>⟦持|も⟧ち⟦物|もの⟧</dt>
+      <dd>なし（⟦汚|よご⟧れてもよい⟦服|ふく⟧でお⟦越|こ⟧しください）</dd>
+    </dl>
+  </section>
+
+  <form id="form" novalidate autocomplete="on">
+    <!-- いたずら対策（人には見えない欄） -->
+    <div class="hp" aria-hidden="true">
+      <label>website <input type="text" name="website" tabindex="-1" autocomplete="off"></label>
+    </div>
+
+    <!-- ===== 定員のお知らせ ===== -->
+    <section id="full-notice" class="card note" data-speak="full" hidden tabindex="-1">
+      <div class="head">
+        <h2 class="nospeak">⟦定員|ていいん⟧になりました</h2>
+        <button type="button" class="speak" data-audio="full"></button>
+      </div>
+      <p>⟦定員|ていいん⟧になりました。ありがとうございます。</p>
+      <p>⟦今後|こんご⟧のワークショップの⟦案内|あんない⟧がほしい⟦方|かた⟧は、⟦下|した⟧から⟦連絡先|れんらくさき⟧を⟦教|おし⟧えてください。</p>
+    </section>
+
+    <!-- ===== 最初の分かれ道 ===== -->
+    <section id="q-kind" class="card" data-speak="kind">
+      <div class="head">
+        <h2>どちらかを⟦選|えら⟧んでください</h2>
+        <button type="button" class="speak" data-audio="kind"></button>
+      </div>
+      <div class="choices">
+        <label class="choice big" id="kind-join-label"><input type="radio" name="kind" value="join"><span>⟪3|さん⟫⟦月|がつ⟧⟪6|むい⟫⟦日|か⟧に⟦参加|さんか⟧したい</span></label>
+        <label class="choice big"><input type="radio" name="kind" value="info"><span>⟦今回|こんかい⟧は⟦参加|さんか⟧できないが、⟦今後|こんご⟧のワークショップの⟦案内|あんない⟧がほしい</span></label>
+      </div>
+    </section>
+
+    <!-- ===== 3月6日に参加する人 ===== -->
+    <div id="join" hidden>
+      <section class="card" data-speak="j1" data-field="j-name">
+        <div class="head">
+          <h2><span class="num">1</span>⟦名前|なまえ⟧<span class="badge">⟦必須|ひっす⟧</span></h2>
+          <button type="button" class="speak" data-audio="j1"></button>
+        </div>
+        <input type="text" id="j-name" name="j-name" autocomplete="name" maxlength="60" aria-label="名前">
+        <div class="err" role="alert"></div>
+      </section>
+
+      <section class="card" data-speak="j2" data-field="j-age">
+        <div class="head">
+          <h2><span class="num">2</span>⟦年代|ねんだい⟧<span class="badge">⟦必須|ひっす⟧</span></h2>
+          <button type="button" class="speak" data-audio="j2"></button>
+        </div>
+        <div class="choices">
+          <label class="choice"><input type="radio" name="j-age" value="10代（18歳未満）"><span>⟪10|じゅう⟫⟦代|だい⟧（⟪18|じゅうはっ⟫⟦歳|さい⟧より⟦下|した⟧）</span></label>
+          <label class="choice"><input type="radio" name="j-age" value="18〜19歳"><span>⟪18〜19|じゅうはち、じゅうきゅう⟫⟦歳|さい⟧</span></label>
+          <label class="choice"><input type="radio" name="j-age" value="20代"><span>⟪20|にじゅう⟫⟦代|だい⟧</span></label>
+          <label class="choice"><input type="radio" name="j-age" value="30代"><span>⟪30|さんじゅう⟫⟦代|だい⟧</span></label>
+          <label class="choice"><input type="radio" name="j-age" value="40代"><span>⟪40|よんじゅう⟫⟦代|だい⟧</span></label>
+        </div>
+        <div class="err" role="alert"></div>
+      </section>
+
+      <section id="minor-note" class="card note" data-speak="minor" hidden>
+        <div class="head">
+          <h2>⟪18|じゅうはっ⟫⟦歳|さい⟧より⟦下|した⟧の⟦方|かた⟧へ</h2>
+          <button type="button" class="speak" data-audio="minor"></button>
+        </div>
+        <p>⟦参加|さんか⟧するには、⟦保護者|ほごしゃ⟧の⟦同意|どうい⟧が⟦必要|ひつよう⟧です。</p>
+        <p>⟦保護者|ほごしゃ⟧の⟦方|かた⟧にも、⟦同意書|どういしょ⟧の⟦記入|きにゅう⟧をお⟦願|ねが⟧いします。くわしくは、あとでご⟦連絡|れんらく⟧します。</p>
+      </section>
+
+      <section class="card" data-speak="j3" data-field="j-contact">
+        <div class="head">
+          <h2><span class="num">3</span>⟦連絡先|れんらくさき⟧<span class="badge">⟦必須|ひっす⟧</span></h2>
+          <button type="button" class="speak" data-audio="j3"></button>
+        </div>
+        <p class="hint">⟦電話番号|でんわばんごう⟧か、メールアドレスを⟦書|か⟧いてください。どちらか ひとつで ⟦大丈夫|だいじょうぶ⟧です。</p>
+        <label class="field-label" for="j-tel">⟦電話番号|でんわばんごう⟧</label>
+        <input type="tel" id="j-tel" name="j-tel" autocomplete="tel" inputmode="tel" maxlength="20">
+        <label class="field-label" for="j-email">メールアドレス</label>
+        <input type="email" id="j-email" name="j-email" autocomplete="email" inputmode="email" maxlength="120">
+        <div class="err" role="alert"></div>
+      </section>
+
+      <section class="card" data-speak="j4" data-field="j-role">
+        <div class="head">
+          <h2><span class="num">4</span>⟦参加|さんか⟧の⟦立場|たちば⟧<span class="badge">⟦必須|ひっす⟧</span></h2>
+          <button type="button" class="speak" data-audio="j4"></button>
+        </div>
+        <div class="choices">
+          <label class="choice"><input type="radio" name="j-role" value="失語症のある方"><span>⟦失語症|しつごしょう⟧のある⟦方|かた⟧</span></label>
+          <label class="choice"><input type="radio" name="j-role" value="失語症サポーター"><span>⟦失語症|しつごしょう⟧サポーター</span></label>
+          <label class="choice"><input type="radio" name="j-role" value="作業療法士"><span>⟦作業療法士|さぎょうりょうほうし⟧</span></label>
+          <label class="choice"><input type="radio" name="j-role" value="言語聴覚士"><span>⟦言語聴覚士|げんごちょうかくし⟧</span></label>
+          <label class="choice"><input type="radio" name="j-role" value="その他"><span>その⟦他|た⟧</span></label>
+        </div>
+        <div class="other" hidden>
+          <label class="field-label nospeak" for="j-role-other">その⟦他|た⟧の⟦内容|ないよう⟧（なくても⟦大丈夫|だいじょうぶ⟧です）</label>
+          <input type="text" id="j-role-other" name="j-role-other" maxlength="60">
+        </div>
+        <div class="err" role="alert"></div>
+      </section>
+
+      <section class="card" data-speak="j5" data-field="j-face">
+        <div class="head">
+          <h2><span class="num">5</span>⟦顔|かお⟧が⟦映|うつ⟧りにくい⟦席|せき⟧を⟦希望|きぼう⟧しますか<span class="badge">⟦必須|ひっす⟧</span></h2>
+          <button type="button" class="speak" data-audio="j5"></button>
+        </div>
+        <div class="choices">
+          <label class="choice"><input type="radio" name="j-face" value="はい"><span>はい</span></label>
+          <label class="choice"><input type="radio" name="j-face" value="いいえ"><span>いいえ</span></label>
+        </div>
+        <div class="err" role="alert"></div>
+      </section>
+
+      <section class="card" data-speak="j6">
+        <div class="head">
+          <h2><span class="num">6</span>⟦配慮|はいりょ⟧してほしいこと<span class="badge opt">なくても⟦大丈夫|だいじょうぶ⟧</span></h2>
+          <button type="button" class="speak" data-audio="j6"></button>
+        </div>
+        <p class="hint">⟦手伝|てつだ⟧ってほしいことや、⟦気|き⟧をつけてほしいことがあれば、⟦自由|じゆう⟧に⟦書|か⟧いてください。</p>
+        <textarea id="j-care" name="j-care" maxlength="1000" aria-label="配慮してほしいこと"></textarea>
+      </section>
+
+      <section class="card note" data-speak="film">
+        <div class="head">
+          <h2>⟦撮影|さつえい⟧について</h2>
+          <button type="button" class="speak" data-audio="film"></button>
+        </div>
+        <p>ワークショップの⟦様子|ようす⟧を⟦撮影|さつえい⟧します。</p>
+        <p>⟦映像|えいぞう⟧は⟦作品|さくひん⟧になり、⟪2027|にせんにじゅうなな⟫⟦年|ねん⟧ ⟪4|し⟫⟦月|がつ⟧に⟦京都芸術|きょうとげいじゅつ⟧センターの⟦展覧会|てんらんかい⟧『⟪inter/cross|インタークロス⟫』で⟦公開|こうかい⟧します。</p>
+        <ul>
+          <li>⟦顔|かお⟧はできるだけ⟦映|うつ⟧らないようにします。</li>
+          <li>⟦顔|かお⟧が⟦映|うつ⟧りにくい⟦席|せき⟧も⟦用意|ようい⟧します。</li>
+          <li>⟦声|こえ⟧は⟦編集|へんしゅう⟧せずに⟦使|つか⟧います。</li>
+          <li>⟦映像|えいぞう⟧は⟦作家|さっか⟧の⟦記録|きろく⟧として⟦保管|ほかん⟧し、ポートフォリオや⟦報告書|ほうこくしょ⟧などで⟦使|つか⟧うことがあります。</li>
+        </ul>
+        <p>⟦当日|とうじつ⟧、くわしい⟦内容|ないよう⟧の⟦同意書|どういしょ⟧をお⟦渡|わた⟧しします。</p>
+        <p>⟦読|よ⟧んでから、⟦記入|きにゅう⟧をお⟦願|ねが⟧いします。</p>
+      </section>
+
+      <section class="card" data-speak="j7" data-field="j-film">
+        <div class="head">
+          <h2><span class="num">7</span>⟦撮影|さつえい⟧の⟦確認|かくにん⟧<span class="badge">⟦必須|ひっす⟧</span></h2>
+          <button type="button" class="speak" data-audio="j7"></button>
+        </div>
+        <div class="choices">
+          <label class="choice"><input type="checkbox" id="j-film" name="j-film" value="理解しました"><span>⟦説明|せつめい⟧を⟦読|よ⟧んで、⟦撮影|さつえい⟧があることを⟦理解|りかい⟧しました</span></label>
+        </div>
+        <div class="err" role="alert"></div>
+      </section>
+
+      <section class="card" data-speak="jq">
+        <div class="head">
+          <h2><span class="num">8</span>⟦問|と⟧い⟦合|あ⟧わせ<span class="badge opt">なくても⟦大丈夫|だいじょうぶ⟧</span></h2>
+          <button type="button" class="speak" data-audio="jq"></button>
+        </div>
+        <p class="hint">⟦聞|き⟧きたいことがあれば、⟦自由|じゆう⟧に⟦書|か⟧いてください。あとで、⟦連絡先|れんらくさき⟧にお⟦返事|へんじ⟧します。</p>
+        <textarea id="j-ask" name="j-ask" maxlength="1000" aria-label="問い合わせ"></textarea>
+      </section>
+
+      <button type="button" class="submit" data-kind="join" aria-disabled="true">⟦送信|そうしん⟧する</button>
+      <p class="hint after-submit" id="join-hint">7の チェックを すると、⟦送信|そうしん⟧できます。</p>
+      <div class="err send-err" role="alert"></div>
+    </div>
+
+    <!-- ===== 今後の案内を希望する人 ===== -->
+    <div id="info" hidden>
+      <section class="card" data-speak="i1" data-field="i-name">
+        <div class="head">
+          <h2><span class="num">1</span>⟦名前|なまえ⟧<span class="badge">⟦必須|ひっす⟧</span></h2>
+          <button type="button" class="speak" data-audio="i1"></button>
+        </div>
+        <input type="text" id="i-name" name="i-name" autocomplete="name" maxlength="60" aria-label="名前">
+        <div class="err" role="alert"></div>
+      </section>
+
+      <section class="card" data-speak="i2" data-field="i-contact">
+        <div class="head">
+          <h2><span class="num">2</span>⟦連絡先|れんらくさき⟧<span class="badge">⟦必須|ひっす⟧</span></h2>
+          <button type="button" class="speak" data-audio="i2"></button>
+        </div>
+        <p class="hint">⟦電話番号|でんわばんごう⟧か、メールアドレスを⟦書|か⟧いてください。どちらか ひとつで ⟦大丈夫|だいじょうぶ⟧です。</p>
+        <label class="field-label" for="i-tel">⟦電話番号|でんわばんごう⟧</label>
+        <input type="tel" id="i-tel" name="i-tel" autocomplete="tel" inputmode="tel" maxlength="20">
+        <label class="field-label" for="i-email">メールアドレス</label>
+        <input type="email" id="i-email" name="i-email" autocomplete="email" inputmode="email" maxlength="120">
+        <div class="err" role="alert"></div>
+      </section>
+
+      <section class="card" data-speak="i3" data-field="i-role">
+        <div class="head">
+          <h2><span class="num">3</span>⟦参加|さんか⟧の⟦立場|たちば⟧<span class="badge">⟦必須|ひっす⟧</span></h2>
+          <button type="button" class="speak" data-audio="i3"></button>
+        </div>
+        <div class="choices">
+          <label class="choice"><input type="radio" name="i-role" value="失語症のある方"><span>⟦失語症|しつごしょう⟧のある⟦方|かた⟧</span></label>
+          <label class="choice"><input type="radio" name="i-role" value="失語症サポーター"><span>⟦失語症|しつごしょう⟧サポーター</span></label>
+          <label class="choice"><input type="radio" name="i-role" value="作業療法士"><span>⟦作業療法士|さぎょうりょうほうし⟧</span></label>
+          <label class="choice"><input type="radio" name="i-role" value="言語聴覚士"><span>⟦言語聴覚士|げんごちょうかくし⟧</span></label>
+          <label class="choice"><input type="radio" name="i-role" value="その他"><span>その⟦他|た⟧</span></label>
+        </div>
+        <div class="other" hidden>
+          <label class="field-label nospeak" for="i-role-other">その⟦他|た⟧の⟦内容|ないよう⟧（なくても⟦大丈夫|だいじょうぶ⟧です）</label>
+          <input type="text" id="i-role-other" name="i-role-other" maxlength="60">
+        </div>
+        <div class="err" role="alert"></div>
+      </section>
+
+      <section class="card" data-speak="iq">
+        <div class="head">
+          <h2><span class="num">4</span>⟦問|と⟧い⟦合|あ⟧わせ<span class="badge opt">なくても⟦大丈夫|だいじょうぶ⟧</span></h2>
+          <button type="button" class="speak" data-audio="iq"></button>
+        </div>
+        <p class="hint">⟦聞|き⟧きたいことがあれば、⟦自由|じゆう⟧に⟦書|か⟧いてください。あとで、⟦連絡先|れんらくさき⟧にお⟦返事|へんじ⟧します。</p>
+        <textarea id="i-ask" name="i-ask" maxlength="1000" aria-label="問い合わせ"></textarea>
+      </section>
+
+      <button type="button" class="submit" data-kind="info">⟦送信|そうしん⟧する</button>
+      <div class="err send-err" role="alert"></div>
+    </div>
+  </form>
+
+  <!-- ===== 送信したあと ===== -->
+  <section id="done-join" class="card done" data-speak="donejoin" hidden tabindex="-1">
+    <div class="head">
+      <h2 class="nospeak">⟦申|もう⟧し⟦込|こ⟧みを⟦受|う⟧け⟦付|つ⟧けました</h2>
+      <button type="button" class="speak" data-audio="donejoin"></button>
+    </div>
+    <p>⟦申|もう⟧し⟦込|こ⟧みを⟦受|う⟧け⟦付|つ⟧けました。ありがとうございます。</p>
+    <p>あとで、⟦連絡先|れんらくさき⟧にご⟦連絡|れんらく⟧します。</p>
+  </section>
+
+  <section id="done-info" class="card done" data-speak="doneinfo" hidden tabindex="-1">
+    <div class="head">
+      <h2 class="nospeak">ありがとうございます</h2>
+      <button type="button" class="speak" data-audio="doneinfo"></button>
+    </div>
+    <p>ありがとうございます。</p>
+    <p>⟦次|つぎ⟧のワークショップが⟦決|き⟧まったら、ご⟦連絡|れんらく⟧します。</p>
+  </section>
+
+  <p class="footer">⟦書|か⟧いてもらった⟦内容|ないよう⟧は、ワークショップの⟦連絡|れんらく⟧と⟦準備|じゅんび⟧だけに⟦使|つか⟧います。</p>
+</main>
+
+<script>
+(function () {
+  // ▼ Apps Script を「ウェブアプリ」として公開したときの URL をここに貼ります
+  var GAS_URL = '';
+
+  var params = new URLSearchParams(location.search);
+  var DEMO = params.get('demo'); // 確認用: ?demo=1 ／ ?demo=full
+  var startedAt = Date.now();
+  var isFull = false;
+  var sending = false;
+
+  var MSG = {
+    name: '⟦名前|なまえ⟧を⟦書|か⟧いてください。',
+    pick: 'ひとつ ⟦選|えら⟧んでください。',
+    contact: '⟦電話番号|でんわばんごう⟧か、メールアドレスを⟦書|か⟧いてください。',
+    tel: '⟦電話番号|でんわばんごう⟧は、⟦数字|すうじ⟧で⟦書|か⟧いてください。',
+    email: 'メールアドレスの ⟦形|かたち⟧が ちがうようです。',
+    film: '⟦撮影|さつえい⟧の⟦説明|せつめい⟧を⟦読|よ⟧んで、チェックをしてください。',
+    fix: '⟦赤|あか⟧い ところを ⟦直|なお⟧してください。',
+    net: '⟦送信|そうしん⟧できませんでした。⟦通信|つうしん⟧を ⟦確|たし⟧かめて、もう⟦一度|いちど⟧ ⟦押|お⟧してください。',
+    busy: 'いま ⟦混|こ⟧みあっています。⟦少|すこ⟧し ⟦待|ま⟧ってから、もう⟦一度|いちど⟧ ⟦押|お⟧してください。',
+    sending: '⟦送信|そうしん⟧しています…',
+    send: '⟦送信|そうしん⟧する',
+    nosound: '⟦音|おと⟧が ⟦出|で⟧ませんでした。もう⟦一度|いちど⟧ ⟦押|お⟧してください。'
+  };
+
+  // ---------- よみあげ（録音した音声を再生） ----------
+  var ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor"/><path d="M16.5 8.5a5 5 0 0 1 0 7"/><path d="M19 6a8.5 8.5 0 0 1 0 12"/></svg>';
+  var STOP = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2" fill="currentColor"/></svg>';
+  var player = new Audio();
+  player.preload = 'none';
+  var playingBtn = null;
+
+  function setBtn(btn, on) {
+    btn.classList.toggle('playing', on);
+    btn.innerHTML = on ? STOP + '<span>とめる</span>' : ICON + '<span>よみあげ</span>';
+    btn.setAttribute('aria-label', on ? '読み上げをとめる' : '読み上げる');
+  }
+  function stopAudio() {
+    player.pause();
+    if (playingBtn) setBtn(playingBtn, false);
+    playingBtn = null;
+  }
+  player.addEventListener('ended', stopAudio);
+  player.addEventListener('error', function () {
+    if (playingBtn) { showToastNear(playingBtn, MSG.nosound); }
+    stopAudio();
+  });
+  document.querySelectorAll('.speak').forEach(function (btn) {
+    setBtn(btn, false);
+    btn.addEventListener('click', function () {
+      if (playingBtn === btn) { stopAudio(); return; }
+      stopAudio();
+      playingBtn = btn;
+      setBtn(btn, true);
+      player.src = 'audio/' + btn.dataset.audio + '.m4a';
+      var p = player.play();
+      if (p && p.catch) p.catch(function () {
+        if (playingBtn === btn) { showToastNear(btn, MSG.nosound); stopAudio(); }
+      });
+    });
+  });
+  function showToastNear(btn, html) {
+    var card = btn.closest('.card');
+    if (!card) return;
+    var e = card.querySelector('.speak-err');
+    if (!e) { e = document.createElement('div'); e.className = 'err speak-err show'; card.appendChild(e); }
+    e.innerHTML = html;
+    setTimeout(function () { e.remove(); }, 5000);
+  }
+
+  // ---------- 選択肢の見た目 ----------
+  var form = document.getElementById('form');
+  function refreshChoices() {
+    form.querySelectorAll('.choice').forEach(function (l) {
+      var i = l.querySelector('input');
+      l.classList.toggle('on', i.checked);
+    });
+  }
+  form.addEventListener('change', function (ev) {
+    refreshChoices();
+    var t = ev.target;
+    if (t.name === 'kind') showKind(t.value);
+    if (t.name === 'j-age') document.getElementById('minor-note').hidden = (t.value !== '10代（18歳未満）');
+    if (t.name === 'j-role' || t.name === 'i-role') {
+      t.closest('section').querySelector('.other').hidden = (t.value !== 'その他');
+    }
+    if (t.name === 'j-film') updateJoinButton();
+    var sec = t.closest('section');
+    if (sec && sec.classList.contains('has-err')) clearErr(sec);
+  });
+  form.addEventListener('input', function (ev) {
+    var sec = ev.target.closest('section');
+    if (sec && sec.classList.contains('has-err')) clearErr(sec);
+  });
+
+  function showKind(kind) {
+    document.getElementById('join').hidden = (kind !== 'join');
+    document.getElementById('info').hidden = (kind !== 'info');
+  }
+  function updateJoinButton() {
+    var ok = document.getElementById('j-film').checked;
+    var b = form.querySelector('.submit[data-kind=join]');
+    b.setAttribute('aria-disabled', ok ? 'false' : 'true');
+    document.getElementById('join-hint').hidden = ok;
+  }
+
+  // ---------- 定員 ----------
+  function applyFull() {
+    isFull = true;
+    document.getElementById('full-notice').hidden = false;
+    var joinLabel = document.getElementById('kind-join-label');
+    joinLabel.hidden = true;
+    joinLabel.querySelector('input').checked = false;
+    var infoRadio = form.querySelector('input[name=kind][value=info]');
+    infoRadio.checked = true;
+    showKind('info');
+    refreshChoices();
+  }
+  function checkStatus() {
+    if (DEMO === 'full') { applyFull(); return; }
+    if (!GAS_URL || DEMO) return;
+    fetch(GAS_URL + '?action=status', { method: 'GET', cache: 'no-store' })
+      .then(function (r) { return r.json(); })
+      .then(function (d) { if (d && d.full) applyFull(); })
+      .catch(function () { /* 確認できなくても送信時にもう一度確かめる */ });
+  }
+  checkStatus();
+
+  // ---------- 入力チェック ----------
+  function val(name) {
+    var el = form.elements[name];
+    if (!el) return '';
+    if (el.length !== undefined && !el.tagName) { // radio
+      for (var i = 0; i < el.length; i++) if (el[i].checked) return el[i].value;
+      return '';
+    }
+    if (el.type === 'checkbox') return el.checked ? el.value : '';
+    return (el.value || '').normalize('NFKC').trim();
+  }
+  function setErr(sec, html) {
+    sec.classList.add('has-err');
+    var e = sec.querySelector('.err:not(.speak-err)');
+    e.innerHTML = html; e.classList.add('show');
+  }
+  function clearErr(sec) {
+    sec.classList.remove('has-err');
+    sec.querySelectorAll('.err').forEach(function (e) { e.classList.remove('show'); e.innerHTML = ''; });
+  }
+  function sec(field) { return form.querySelector('[data-field="' + field + '"]'); }
+
+  function checkContact(p, errs) {
+    var tel = val(p + '-tel'), email = val(p + '-email');
+    var s = sec(p + '-contact');
+    if (!tel && !email) { errs.push([s, MSG.contact]); return; }
+    if (tel) {
+      var digits = tel.replace(/[^0-9]/g, '');
+      if (!/^[0-9+\-() ]+$/.test(tel) || digits.length < 10 || digits.length > 15) { errs.push([s, MSG.tel]); return; }
+    }
+    if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { errs.push([s, MSG.email]); return; }
+  }
+
+  function collect(kind) {
+    var errs = [];
+    var d = { kind: kind, website: val('website'), elapsed: Date.now() - startedAt };
+    if (kind === 'join') {
+      d.name = val('j-name'); if (!d.name) errs.push([sec('j-name'), MSG.name]);
+      d.age = val('j-age'); if (!d.age) errs.push([sec('j-age'), MSG.pick]);
+      checkContact('j', errs); d.tel = val('j-tel'); d.email = val('j-email');
+      d.role = val('j-role'); if (!d.role) errs.push([sec('j-role'), MSG.pick]);
+      d.roleOther = d.role === 'その他' ? val('j-role-other') : '';
+      d.face = val('j-face'); if (!d.face) errs.push([sec('j-face'), MSG.pick]);
+      d.care = val('j-care');
+      d.film = val('j-film'); if (!d.film) errs.push([sec('j-film'), MSG.film]);
+      d.ask = val('j-ask');
+    } else {
+      d.name = val('i-name'); if (!d.name) errs.push([sec('i-name'), MSG.name]);
+      checkContact('i', errs); d.tel = val('i-tel'); d.email = val('i-email');
+      d.role = val('i-role'); if (!d.role) errs.push([sec('i-role'), MSG.pick]);
+      d.roleOther = d.role === 'その他' ? val('i-role-other') : '';
+      d.ask = val('i-ask');
+    }
+    return { data: d, errs: errs };
+  }
+
+  // ---------- 送信 ----------
+  form.querySelectorAll('.submit').forEach(function (btn) {
+    btn.addEventListener('click', function () { submit(btn); });
+  });
+  form.addEventListener('submit', function (ev) { ev.preventDefault(); });
+
+  function submit(btn) {
+    if (sending) return;
+    var kind = btn.dataset.kind;
+    var box = document.getElementById(kind);
+    var sendErr = box.querySelector('.send-err');
+    sendErr.classList.remove('show');
+    box.querySelectorAll('section.has-err').forEach(clearErr);
+
+    var r = collect(kind);
+    if (r.errs.length) {
+      r.errs.forEach(function (x) { setErr(x[0], x[1]); });
+      sendErr.innerHTML = MSG.fix; sendErr.classList.add('show');
+      r.errs[0][0].scrollIntoView({ behavior: 'smooth', block: 'start' });
+      return;
+    }
+    stopAudio();
+    sending = true;
+    btn.disabled = true; btn.innerHTML = MSG.sending;
+
+    send(r.data).then(function (res) {
+      if (res && res.ok) {
+        finish(kind);
+      } else if (res && res.reason === 'full') {
+        applyFull();
+        document.getElementById('full-notice').scrollIntoView({ behavior: 'smooth', block: 'start' });
+        document.getElementById('full-notice').focus({ preventScroll: true });
+      } else {
+        sendErr.innerHTML = (res && res.reason === 'busy') ? MSG.busy : MSG.net;
+        sendErr.classList.add('show');
+      }
+    }).catch(function () {
+      sendErr.innerHTML = MSG.net; sendErr.classList.add('show');
+    }).then(function () {
+      sending = false;
+      btn.disabled = false; btn.innerHTML = MSG.send;
+    });
+  }
+
+  function send(data) {
+    if (DEMO) {
+      return new Promise(function (ok) {
+        setTimeout(function () { ok(DEMO === 'full' && data.kind === 'join' ? { ok: false, reason: 'full' } : { ok: true }); }, 700);
+      });
+    }
+    if (!GAS_URL) return Promise.reject(new Error('GAS_URL が未設定です'));
+    // text/plain で送ると、余分な確認通信なしで Apps Script に届きます
+    return fetch(GAS_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify(data)
+    }).then(function (r) { return r.json(); });
+  }
+
+  function finish(kind) {
+    form.reset();
+    form.hidden = true;
+    document.getElementById('top').hidden = true;
+    document.querySelectorAll('main > section.card:not(.done)').forEach(function (s) { s.hidden = true; });
+    var done = document.getElementById(kind === 'join' ? 'done-join' : 'done-info');
+    done.hidden = false;
+    window.scrollTo(0, 0);
+    done.focus({ preventScroll: true });
+  }
+})();
+</script>
+</body>
+</html>

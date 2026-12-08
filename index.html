@@ -1,0 +1,670 @@
+<!DOCTYPE html>
+<!--
+  このファイルは「元の原稿」です。直したら、build.py を実行すると
+  index.html（公開用）と audio/（読み上げ音声）が作り直されます。
+  <ruby>漢字<rt>よみ</rt></ruby> … ルビを振る（読み上げも「よみ」で読む）
+  <ruby>漢字<rt>ルビ</rt></ruby> … ルビと読み上げを別にする
+  表示 … ルビは振らず、読み上げだけ「よみ」で読む（数字・英語など）
+-->
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<title>ワークショップ申し込み</title>
+<style>
+  :root {
+    --bg: #fffdf6;
+    --card: #ffffff;
+    --text: #141414;
+    --muted: #3a3a3a;
+    --line: #5a5a5a;
+    --primary: #0a4a85;
+    --primary-text: #ffffff;
+    --pick: #e3efff;
+    --note: #fff4d6;
+    --error: #a4001d;
+    --error-bg: #ffe9ec;
+    --focus: #e06c00;
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: "BIZ UDPGothic", "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", "Meiryo", sans-serif;
+    font-size: 20px;
+    line-height: 2.1;
+  }
+  main { max-width: 640px; margin: 0 auto; padding: 16px 16px 80px; }
+  rt { font-size: 0.55em; color: var(--muted); }
+  h1 rt, h2 rt { font-size: 0.45em; }
+  h1 { font-size: 1.45em; line-height: 1.8; margin: 8px 0 0; }
+  .sub { font-size: 1.05em; font-weight: bold; margin: 0 0 8px; }
+  h2 { font-size: 1.2em; line-height: 1.9; margin: 0 0 4px; }
+  p { margin: 0 0 12px; }
+  .card {
+    background: var(--card);
+    border: 2px solid var(--line);
+    border-radius: 14px;
+    padding: 16px;
+    margin: 20px 0;
+  }
+  .card.note { background: var(--note); }
+  .head { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; margin-bottom: 8px; }
+  .num {
+    display: inline-block; min-width: 1.6em; text-align: center;
+    background: var(--text); color: #fff; border-radius: 6px;
+    margin-right: 6px; line-height: 1.6; font-size: 0.9em;
+  }
+  .badge {
+    display: inline-block; font-size: 0.75em; line-height: 1.5;
+    border: 2px solid var(--error); color: var(--error);
+    border-radius: 6px; padding: 0 6px; margin-left: 6px; vertical-align: middle; font-weight: bold;
+  }
+  .badge.opt { border-color: var(--muted); color: var(--muted); }
+  .hint { color: var(--muted); font-size: 0.9em; }
+  dl { margin: 0; }
+  dt { font-weight: bold; margin-top: 8px; }
+  dd { margin: 0 0 4px; }
+  ul { margin: 0 0 12px; padding-left: 1.3em; }
+
+  /* よみあげボタン */
+  .speak {
+    flex: none;
+    display: inline-flex; align-items: center; gap: 6px;
+    min-height: 52px; padding: 4px 14px;
+    border: 2px solid var(--primary); border-radius: 999px;
+    background: #fff; color: var(--primary);
+    font: inherit; font-size: 0.85em; font-weight: bold; line-height: 1.3;
+    cursor: pointer;
+  }
+  .speak svg { width: 24px; height: 24px; }
+  .speak.playing { background: var(--primary); color: var(--primary-text); }
+
+  /* 選択肢 */
+  .choices { display: grid; gap: 10px; margin-top: 8px; }
+  .choice {
+    display: flex; align-items: center; gap: 14px;
+    min-height: 64px; padding: 8px 14px;
+    border: 2px solid var(--line); border-radius: 12px;
+    background: #fff; cursor: pointer; line-height: 1.8;
+  }
+  .choice input { width: 30px; height: 30px; flex: none; margin: 0; accent-color: var(--primary); }
+  .choice.on { border-color: var(--primary); border-width: 4px; padding: 6px 12px; background: var(--pick); font-weight: bold; }
+  .choice.big { min-height: 84px; font-size: 1.05em; }
+
+  input[type=text], input[type=tel], input[type=email], textarea {
+    width: 100%; font: inherit; font-size: 1em; line-height: 1.5;
+    padding: 12px; min-height: 60px;
+    border: 2px solid var(--line); border-radius: 10px; background: #fff; color: var(--text);
+  }
+  textarea { min-height: 140px; }
+  .field-label { display: block; font-weight: bold; margin-top: 10px; }
+  :focus-visible { outline: 4px solid var(--focus); outline-offset: 2px; }
+
+  .err {
+    display: none; margin-top: 10px; padding: 8px 12px;
+    background: var(--error-bg); color: var(--error); border-left: 6px solid var(--error);
+    font-weight: bold; border-radius: 6px;
+  }
+  .err.show { display: block; }
+  .card.has-err { border-color: var(--error); border-width: 3px; }
+
+  .submit {
+    display: block; width: 100%; min-height: 72px; margin-top: 24px;
+    border: none; border-radius: 14px;
+    background: var(--primary); color: var(--primary-text);
+    font: inherit; font-size: 1.15em; font-weight: bold; cursor: pointer;
+  }
+  .submit rt { color: var(--primary-text); font-size: 0.5em; }
+  .submit { line-height: 2.2; }
+  .submit[aria-disabled=true] { background: #8a8a8a; }
+  .submit:disabled { background: #8a8a8a; }
+  .after-submit { margin-top: 8px; }
+  .hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+  [hidden] { display: none !important; }
+  .done h2 { font-size: 1.35em; }
+  .footer { margin-top: 32px; font-size: 0.85em; color: var(--muted); }
+</style>
+</head>
+<body>
+<main>
+  <noscript>
+    <div class="card note"><p>このページは JavaScript を<ruby>使<rt>つか</rt></ruby>います。<ruby>設定<rt>せってい</rt></ruby>で<ruby>有効<rt>ゆうこう</rt></ruby>にしてください。</p></div>
+  </noscript>
+
+  <!-- ===== 最初の説明 ===== -->
+  <section id="top" class="card" data-speak="intro">
+    <h1><ruby>柔<rt>やわ</rt></ruby>らかい<ruby>彫刻<rt>ちょうこく</rt></ruby>、ゆっくり<ruby>溶<rt>と</rt></ruby>ける</h1>
+    <p class="sub"><ruby>話<rt>はな</rt></ruby>しながら、<ruby>手<rt>て</rt></ruby>を<ruby>動<rt>うご</rt></ruby>かすワークショップ</p>
+    <p><button type="button" class="speak" data-audio="intro"></button></p>
+    <p>テーブルをかこんで、おしゃべりをします。</p>
+    <p><ruby>話<rt>はな</rt></ruby>した<ruby>言葉<rt>ことば</rt></ruby>は、<ruby>画面<rt>がめん</rt></ruby>に<ruby>文字<rt>もじ</rt></ruby>や<ruby>絵<rt>え</rt></ruby>として<ruby>映<rt>うつ</rt></ruby>ります。</p>
+    <p>この<ruby>机<rt>つくえ</rt></ruby>の<ruby>上<rt>うえ</rt></ruby>を「ひとつの<ruby>世界<rt>せかい</rt></ruby>」と<ruby>考<rt>かんが</rt></ruby>えて、その<ruby>世界<rt>せかい</rt></ruby>にあるものを、やわらかい<ruby>粘土<rt>ねんど</rt></ruby>（セラピーパテ）で<ruby>作<rt>つく</rt></ruby>ります。</p>
+    <p><ruby>粘土<rt>ねんど</rt></ruby>は、ゆっくりと<ruby>溶<rt>と</rt></ruby>けて、<ruby>平<rt>ひら</rt></ruby>たくなっていきます。</p>
+    <p><ruby>手<rt>て</rt></ruby>を<ruby>動<rt>うご</rt></ruby>かしているときは、<ruby>完成<rt>かんせい</rt></ruby>をめざさなくて<ruby>大丈夫<rt>だいじょうぶ</rt></ruby>です。テーブルの<ruby>上<rt>うえ</rt></ruby>で<ruby>足<rt>た</rt></ruby>りないものを<ruby>描<rt>か</rt></ruby>き<ruby>足<rt>た</rt></ruby>すこともできます。</p>
+    <p><ruby>話<rt>はな</rt></ruby>しながら、いっしょに<ruby>時間<rt>じかん</rt></ruby>をつくっていきましょう。</p>
+    <p><ruby>言葉<rt>ことば</rt></ruby>に<ruby>頼<rt>たよ</rt></ruby>らず、<ruby>手<rt>て</rt></ruby>を<ruby>動<rt>うご</rt></ruby>かすだけの<ruby>参加<rt>さんか</rt></ruby>も<ruby>歓迎<rt>かんげい</rt></ruby>します。</p>
+  </section>
+
+  <section class="card" data-speak="info">
+    <div class="head">
+      <h2>ワークショップの<ruby>内容<rt>ないよう</rt></ruby></h2>
+      <button type="button" class="speak" data-audio="info"></button>
+    </div>
+    <dl>
+      <dt><ruby>日時<rt>にちじ</rt></ruby></dt>
+      <dd>2027<ruby>年<rt>ねん</rt></ruby> 3<ruby>月<rt>がつ</rt></ruby>6<ruby>日<rt>か</rt></ruby>（<ruby>土<rt>ど</rt></ruby>）<br>14:00〜16:30（<ruby>開場<rt>かいじょう</rt></ruby> 13:30）</dd>
+      <dt><ruby>場所<rt>ばしょ</rt></ruby></dt>
+      <dd><ruby>京都光華大学<rt>きょうとこうかだいがく</rt></ruby> <ruby>慈光館<rt>じこうかん</rt></ruby> 6<ruby>階<rt>かい</rt></ruby> <ruby>太子堂<rt>たいしどう</rt></ruby></dd>
+      <dt><ruby>参加費<rt>さんかひ</rt></ruby></dt>
+      <dd><ruby>無料<rt>むりょう</rt></ruby></dd>
+      <dt><ruby>募集人数<rt>ぼしゅうにんずう</rt></ruby></dt>
+      <dd>8<ruby>名<rt>めい</rt></ruby>・<ruby>先着順<rt>せんちゃくじゅん</rt></ruby></dd>
+      <dt><ruby>対象<rt>たいしょう</rt></ruby></dt>
+      <dd>10<ruby>代<rt>だい</rt></ruby>から40<ruby>代<rt>だい</rt></ruby>までの<ruby>方<rt>かた</rt></ruby>（<ruby>失語症<rt>しつごしょう</rt></ruby>のある<ruby>方<rt>かた</rt></ruby>、<ruby>失語症<rt>しつごしょう</rt></ruby>サポーター、<ruby>作業療法士<rt>さぎょうりょうほうし</rt></ruby>、<ruby>言語聴覚士<rt>げんごちょうかくし</rt></ruby>など）<br>18<ruby>歳<rt>さい</rt></ruby>より<ruby>下<rt>した</rt></ruby>の<ruby>方<rt>かた</rt></ruby>は、<ruby>保護者<rt>ほごしゃ</rt></ruby>の<ruby>同意<rt>どうい</rt></ruby>も<ruby>必要<rt>ひつよう</rt></ruby>です。</dd>
+      <dt>アクセス</dt>
+      <dd><ruby>京都駅<rt>きょうとえき</rt></ruby>から <ruby>市<rt>し</rt></ruby>バス・<ruby>京阪<rt>けいはん</rt></ruby>バス「<ruby>光華学園前<rt>こうかがくえんまえ</rt></ruby>」<ruby>下車<rt>げしゃ</rt></ruby>すぐ<br><ruby>阪急電車<rt>はんきゅうでんしゃ</rt></ruby>「<ruby>西京極駅<rt>にしきょうごくえき</rt></ruby>」から <ruby>徒歩<rt>とほ</rt></ruby> 10<ruby>分<rt>ぷん</rt></ruby></dd>
+      <dt><ruby>持<rt>も</rt></ruby>ち<ruby>物<rt>もの</rt></ruby></dt>
+      <dd>なし（<ruby>汚<rt>よご</rt></ruby>れてもよい<ruby>服<rt>ふく</rt></ruby>でお<ruby>越<rt>こ</rt></ruby>しください）</dd>
+    </dl>
+  </section>
+
+  <form id="form" novalidate autocomplete="on">
+    <!-- いたずら対策（人には見えない欄） -->
+    <div class="hp" aria-hidden="true">
+      <label>website <input type="text" name="website" tabindex="-1" autocomplete="off"></label>
+    </div>
+
+    <!-- ===== 定員のお知らせ ===== -->
+    <section id="full-notice" class="card note" data-speak="full" hidden tabindex="-1">
+      <div class="head">
+        <h2 class="nospeak"><ruby>定員<rt>ていいん</rt></ruby>になりました</h2>
+        <button type="button" class="speak" data-audio="full"></button>
+      </div>
+      <p><ruby>定員<rt>ていいん</rt></ruby>になりました。ありがとうございます。</p>
+      <p><ruby>今後<rt>こんご</rt></ruby>のワークショップの<ruby>案内<rt>あんない</rt></ruby>がほしい<ruby>方<rt>かた</rt></ruby>は、<ruby>下<rt>した</rt></ruby>から<ruby>連絡先<rt>れんらくさき</rt></ruby>を<ruby>教<rt>おし</rt></ruby>えてください。</p>
+    </section>
+
+    <!-- ===== 最初の分かれ道 ===== -->
+    <section id="q-kind" class="card" data-speak="kind">
+      <div class="head">
+        <h2>どちらかを<ruby>選<rt>えら</rt></ruby>んでください</h2>
+        <button type="button" class="speak" data-audio="kind"></button>
+      </div>
+      <div class="choices">
+        <label class="choice big" id="kind-join-label"><input type="radio" name="kind" value="join"><span>3<ruby>月<rt>がつ</rt></ruby>6<ruby>日<rt>か</rt></ruby>に<ruby>参加<rt>さんか</rt></ruby>したい</span></label>
+        <label class="choice big"><input type="radio" name="kind" value="info"><span><ruby>今回<rt>こんかい</rt></ruby>は<ruby>参加<rt>さんか</rt></ruby>できないが、<ruby>今後<rt>こんご</rt></ruby>のワークショップの<ruby>案内<rt>あんない</rt></ruby>がほしい</span></label>
+      </div>
+    </section>
+
+    <!-- ===== 3月6日に参加する人 ===== -->
+    <div id="join" hidden>
+      <section class="card" data-speak="j1" data-field="j-name">
+        <div class="head">
+          <h2><span class="num">1</span><ruby>名前<rt>なまえ</rt></ruby><span class="badge"><ruby>必須<rt>ひっす</rt></ruby></span></h2>
+          <button type="button" class="speak" data-audio="j1"></button>
+        </div>
+        <input type="text" id="j-name" name="j-name" autocomplete="name" maxlength="60" aria-label="名前">
+        <div class="err" role="alert"></div>
+      </section>
+
+      <section class="card" data-speak="j2" data-field="j-age">
+        <div class="head">
+          <h2><span class="num">2</span><ruby>年代<rt>ねんだい</rt></ruby><span class="badge"><ruby>必須<rt>ひっす</rt></ruby></span></h2>
+          <button type="button" class="speak" data-audio="j2"></button>
+        </div>
+        <div class="choices">
+          <label class="choice"><input type="radio" name="j-age" value="10代（18歳未満）"><span>10<ruby>代<rt>だい</rt></ruby>（18<ruby>歳<rt>さい</rt></ruby>より<ruby>下<rt>した</rt></ruby>）</span></label>
+          <label class="choice"><input type="radio" name="j-age" value="18〜19歳"><span>18〜19<ruby>歳<rt>さい</rt></ruby></span></label>
+          <label class="choice"><input type="radio" name="j-age" value="20代"><span>20<ruby>代<rt>だい</rt></ruby></span></label>
+          <label class="choice"><input type="radio" name="j-age" value="30代"><span>30<ruby>代<rt>だい</rt></ruby></span></label>
+          <label class="choice"><input type="radio" name="j-age" value="40代"><span>40<ruby>代<rt>だい</rt></ruby></span></label>
+        </div>
+        <div class="err" role="alert"></div>
+      </section>
+
+      <section id="minor-note" class="card note" data-speak="minor" hidden>
+        <div class="head">
+          <h2>18<ruby>歳<rt>さい</rt></ruby>より<ruby>下<rt>した</rt></ruby>の<ruby>方<rt>かた</rt></ruby>へ</h2>
+          <button type="button" class="speak" data-audio="minor"></button>
+        </div>
+        <p><ruby>参加<rt>さんか</rt></ruby>するには、<ruby>保護者<rt>ほごしゃ</rt></ruby>の<ruby>同意<rt>どうい</rt></ruby>が<ruby>必要<rt>ひつよう</rt></ruby>です。</p>
+        <p><ruby>保護者<rt>ほごしゃ</rt></ruby>の<ruby>方<rt>かた</rt></ruby>にも、<ruby>同意書<rt>どういしょ</rt></ruby>の<ruby>記入<rt>きにゅう</rt></ruby>をお<ruby>願<rt>ねが</rt></ruby>いします。くわしくは、あとでご<ruby>連絡<rt>れんらく</rt></ruby>します。</p>
+      </section>
+
+      <section class="card" data-speak="j3" data-field="j-contact">
+        <div class="head">
+          <h2><span class="num">3</span><ruby>連絡先<rt>れんらくさき</rt></ruby><span class="badge"><ruby>必須<rt>ひっす</rt></ruby></span></h2>
+          <button type="button" class="speak" data-audio="j3"></button>
+        </div>
+        <p class="hint"><ruby>電話番号<rt>でんわばんごう</rt></ruby>か、メールアドレスを<ruby>書<rt>か</rt></ruby>いてください。どちらか ひとつで <ruby>大丈夫<rt>だいじょうぶ</rt></ruby>です。</p>
+        <label class="field-label" for="j-tel"><ruby>電話番号<rt>でんわばんごう</rt></ruby></label>
+        <input type="tel" id="j-tel" name="j-tel" autocomplete="tel" inputmode="tel" maxlength="20">
+        <label class="field-label" for="j-email">メールアドレス</label>
+        <input type="email" id="j-email" name="j-email" autocomplete="email" inputmode="email" maxlength="120">
+        <div class="err" role="alert"></div>
+      </section>
+
+      <section class="card" data-speak="j4" data-field="j-role">
+        <div class="head">
+          <h2><span class="num">4</span><ruby>参加<rt>さんか</rt></ruby>の<ruby>立場<rt>たちば</rt></ruby><span class="badge"><ruby>必須<rt>ひっす</rt></ruby></span></h2>
+          <button type="button" class="speak" data-audio="j4"></button>
+        </div>
+        <div class="choices">
+          <label class="choice"><input type="radio" name="j-role" value="失語症のある方"><span><ruby>失語症<rt>しつごしょう</rt></ruby>のある<ruby>方<rt>かた</rt></ruby></span></label>
+          <label class="choice"><input type="radio" name="j-role" value="失語症サポーター"><span><ruby>失語症<rt>しつごしょう</rt></ruby>サポーター</span></label>
+          <label class="choice"><input type="radio" name="j-role" value="作業療法士"><span><ruby>作業療法士<rt>さぎょうりょうほうし</rt></ruby></span></label>
+          <label class="choice"><input type="radio" name="j-role" value="言語聴覚士"><span><ruby>言語聴覚士<rt>げんごちょうかくし</rt></ruby></span></label>
+          <label class="choice"><input type="radio" name="j-role" value="その他"><span>その<ruby>他<rt>た</rt></ruby></span></label>
+        </div>
+        <div class="other" hidden>
+          <label class="field-label nospeak" for="j-role-other">その<ruby>他<rt>た</rt></ruby>の<ruby>内容<rt>ないよう</rt></ruby>（なくても<ruby>大丈夫<rt>だいじょうぶ</rt></ruby>です）</label>
+          <input type="text" id="j-role-other" name="j-role-other" maxlength="60">
+        </div>
+        <div class="err" role="alert"></div>
+      </section>
+
+      <section class="card" data-speak="j5" data-field="j-face">
+        <div class="head">
+          <h2><span class="num">5</span><ruby>顔<rt>かお</rt></ruby>が<ruby>映<rt>うつ</rt></ruby>りにくい<ruby>席<rt>せき</rt></ruby>を<ruby>希望<rt>きぼう</rt></ruby>しますか<span class="badge"><ruby>必須<rt>ひっす</rt></ruby></span></h2>
+          <button type="button" class="speak" data-audio="j5"></button>
+        </div>
+        <div class="choices">
+          <label class="choice"><input type="radio" name="j-face" value="はい"><span>はい</span></label>
+          <label class="choice"><input type="radio" name="j-face" value="いいえ"><span>いいえ</span></label>
+        </div>
+        <div class="err" role="alert"></div>
+      </section>
+
+      <section class="card" data-speak="j6">
+        <div class="head">
+          <h2><span class="num">6</span><ruby>配慮<rt>はいりょ</rt></ruby>してほしいこと<span class="badge opt">なくても<ruby>大丈夫<rt>だいじょうぶ</rt></ruby></span></h2>
+          <button type="button" class="speak" data-audio="j6"></button>
+        </div>
+        <p class="hint"><ruby>手伝<rt>てつだ</rt></ruby>ってほしいことや、<ruby>気<rt>き</rt></ruby>をつけてほしいことがあれば、<ruby>自由<rt>じゆう</rt></ruby>に<ruby>書<rt>か</rt></ruby>いてください。</p>
+        <textarea id="j-care" name="j-care" maxlength="1000" aria-label="配慮してほしいこと"></textarea>
+      </section>
+
+      <section class="card note" data-speak="film">
+        <div class="head">
+          <h2><ruby>撮影<rt>さつえい</rt></ruby>について</h2>
+          <button type="button" class="speak" data-audio="film"></button>
+        </div>
+        <p>ワークショップの<ruby>様子<rt>ようす</rt></ruby>を<ruby>撮影<rt>さつえい</rt></ruby>します。</p>
+        <p><ruby>映像<rt>えいぞう</rt></ruby>は<ruby>作品<rt>さくひん</rt></ruby>になり、2027<ruby>年<rt>ねん</rt></ruby> 4<ruby>月<rt>がつ</rt></ruby>に<ruby>京都芸術<rt>きょうとげいじゅつ</rt></ruby>センターの<ruby>展覧会<rt>てんらんかい</rt></ruby>『inter/cross』で<ruby>公開<rt>こうかい</rt></ruby>します。</p>
+        <ul>
+          <li><ruby>顔<rt>かお</rt></ruby>はできるだけ<ruby>映<rt>うつ</rt></ruby>らないようにします。</li>
+          <li><ruby>顔<rt>かお</rt></ruby>が<ruby>映<rt>うつ</rt></ruby>りにくい<ruby>席<rt>せき</rt></ruby>も<ruby>用意<rt>ようい</rt></ruby>します。</li>
+          <li><ruby>声<rt>こえ</rt></ruby>は<ruby>編集<rt>へんしゅう</rt></ruby>せずに<ruby>使<rt>つか</rt></ruby>います。</li>
+          <li><ruby>映像<rt>えいぞう</rt></ruby>は<ruby>作家<rt>さっか</rt></ruby>の<ruby>記録<rt>きろく</rt></ruby>として<ruby>保管<rt>ほかん</rt></ruby>し、ポートフォリオや<ruby>報告書<rt>ほうこくしょ</rt></ruby>などで<ruby>使<rt>つか</rt></ruby>うことがあります。</li>
+        </ul>
+        <p><ruby>当日<rt>とうじつ</rt></ruby>、くわしい<ruby>内容<rt>ないよう</rt></ruby>の<ruby>同意書<rt>どういしょ</rt></ruby>をお<ruby>渡<rt>わた</rt></ruby>しします。</p>
+        <p><ruby>読<rt>よ</rt></ruby>んでから、<ruby>記入<rt>きにゅう</rt></ruby>をお<ruby>願<rt>ねが</rt></ruby>いします。</p>
+      </section>
+
+      <section class="card" data-speak="j7" data-field="j-film">
+        <div class="head">
+          <h2><span class="num">7</span><ruby>撮影<rt>さつえい</rt></ruby>の<ruby>確認<rt>かくにん</rt></ruby><span class="badge"><ruby>必須<rt>ひっす</rt></ruby></span></h2>
+          <button type="button" class="speak" data-audio="j7"></button>
+        </div>
+        <div class="choices">
+          <label class="choice"><input type="checkbox" id="j-film" name="j-film" value="理解しました"><span><ruby>説明<rt>せつめい</rt></ruby>を<ruby>読<rt>よ</rt></ruby>んで、<ruby>撮影<rt>さつえい</rt></ruby>があることを<ruby>理解<rt>りかい</rt></ruby>しました</span></label>
+        </div>
+        <div class="err" role="alert"></div>
+      </section>
+
+      <section class="card" data-speak="jq">
+        <div class="head">
+          <h2><span class="num">8</span><ruby>問<rt>と</rt></ruby>い<ruby>合<rt>あ</rt></ruby>わせ<span class="badge opt">なくても<ruby>大丈夫<rt>だいじょうぶ</rt></ruby></span></h2>
+          <button type="button" class="speak" data-audio="jq"></button>
+        </div>
+        <p class="hint"><ruby>聞<rt>き</rt></ruby>きたいことがあれば、<ruby>自由<rt>じゆう</rt></ruby>に<ruby>書<rt>か</rt></ruby>いてください。あとで、<ruby>連絡先<rt>れんらくさき</rt></ruby>にお<ruby>返事<rt>へんじ</rt></ruby>します。</p>
+        <textarea id="j-ask" name="j-ask" maxlength="1000" aria-label="問い合わせ"></textarea>
+      </section>
+
+      <button type="button" class="submit" data-kind="join" aria-disabled="true"><ruby>送信<rt>そうしん</rt></ruby>する</button>
+      <p class="hint after-submit" id="join-hint">7の チェックを すると、<ruby>送信<rt>そうしん</rt></ruby>できます。</p>
+      <div class="err send-err" role="alert"></div>
+    </div>
+
+    <!-- ===== 今後の案内を希望する人 ===== -->
+    <div id="info" hidden>
+      <section class="card" data-speak="i1" data-field="i-name">
+        <div class="head">
+          <h2><span class="num">1</span><ruby>名前<rt>なまえ</rt></ruby><span class="badge"><ruby>必須<rt>ひっす</rt></ruby></span></h2>
+          <button type="button" class="speak" data-audio="i1"></button>
+        </div>
+        <input type="text" id="i-name" name="i-name" autocomplete="name" maxlength="60" aria-label="名前">
+        <div class="err" role="alert"></div>
+      </section>
+
+      <section class="card" data-speak="i2" data-field="i-contact">
+        <div class="head">
+          <h2><span class="num">2</span><ruby>連絡先<rt>れんらくさき</rt></ruby><span class="badge"><ruby>必須<rt>ひっす</rt></ruby></span></h2>
+          <button type="button" class="speak" data-audio="i2"></button>
+        </div>
+        <p class="hint"><ruby>電話番号<rt>でんわばんごう</rt></ruby>か、メールアドレスを<ruby>書<rt>か</rt></ruby>いてください。どちらか ひとつで <ruby>大丈夫<rt>だいじょうぶ</rt></ruby>です。</p>
+        <label class="field-label" for="i-tel"><ruby>電話番号<rt>でんわばんごう</rt></ruby></label>
+        <input type="tel" id="i-tel" name="i-tel" autocomplete="tel" inputmode="tel" maxlength="20">
+        <label class="field-label" for="i-email">メールアドレス</label>
+        <input type="email" id="i-email" name="i-email" autocomplete="email" inputmode="email" maxlength="120">
+        <div class="err" role="alert"></div>
+      </section>
+
+      <section class="card" data-speak="i3" data-field="i-role">
+        <div class="head">
+          <h2><span class="num">3</span><ruby>参加<rt>さんか</rt></ruby>の<ruby>立場<rt>たちば</rt></ruby><span class="badge"><ruby>必須<rt>ひっす</rt></ruby></span></h2>
+          <button type="button" class="speak" data-audio="i3"></button>
+        </div>
+        <div class="choices">
+          <label class="choice"><input type="radio" name="i-role" value="失語症のある方"><span><ruby>失語症<rt>しつごしょう</rt></ruby>のある<ruby>方<rt>かた</rt></ruby></span></label>
+          <label class="choice"><input type="radio" name="i-role" value="失語症サポーター"><span><ruby>失語症<rt>しつごしょう</rt></ruby>サポーター</span></label>
+          <label class="choice"><input type="radio" name="i-role" value="作業療法士"><span><ruby>作業療法士<rt>さぎょうりょうほうし</rt></ruby></span></label>
+          <label class="choice"><input type="radio" name="i-role" value="言語聴覚士"><span><ruby>言語聴覚士<rt>げんごちょうかくし</rt></ruby></span></label>
+          <label class="choice"><input type="radio" name="i-role" value="その他"><span>その<ruby>他<rt>た</rt></ruby></span></label>
+        </div>
+        <div class="other" hidden>
+          <label class="field-label nospeak" for="i-role-other">その<ruby>他<rt>た</rt></ruby>の<ruby>内容<rt>ないよう</rt></ruby>（なくても<ruby>大丈夫<rt>だいじょうぶ</rt></ruby>です）</label>
+          <input type="text" id="i-role-other" name="i-role-other" maxlength="60">
+        </div>
+        <div class="err" role="alert"></div>
+      </section>
+
+      <section class="card" data-speak="iq">
+        <div class="head">
+          <h2><span class="num">4</span><ruby>問<rt>と</rt></ruby>い<ruby>合<rt>あ</rt></ruby>わせ<span class="badge opt">なくても<ruby>大丈夫<rt>だいじょうぶ</rt></ruby></span></h2>
+          <button type="button" class="speak" data-audio="iq"></button>
+        </div>
+        <p class="hint"><ruby>聞<rt>き</rt></ruby>きたいことがあれば、<ruby>自由<rt>じゆう</rt></ruby>に<ruby>書<rt>か</rt></ruby>いてください。あとで、<ruby>連絡先<rt>れんらくさき</rt></ruby>にお<ruby>返事<rt>へんじ</rt></ruby>します。</p>
+        <textarea id="i-ask" name="i-ask" maxlength="1000" aria-label="問い合わせ"></textarea>
+      </section>
+
+      <button type="button" class="submit" data-kind="info"><ruby>送信<rt>そうしん</rt></ruby>する</button>
+      <div class="err send-err" role="alert"></div>
+    </div>
+  </form>
+
+  <!-- ===== 送信したあと ===== -->
+  <section id="done-join" class="card done" data-speak="donejoin" hidden tabindex="-1">
+    <div class="head">
+      <h2 class="nospeak"><ruby>申<rt>もう</rt></ruby>し<ruby>込<rt>こ</rt></ruby>みを<ruby>受<rt>う</rt></ruby>け<ruby>付<rt>つ</rt></ruby>けました</h2>
+      <button type="button" class="speak" data-audio="donejoin"></button>
+    </div>
+    <p><ruby>申<rt>もう</rt></ruby>し<ruby>込<rt>こ</rt></ruby>みを<ruby>受<rt>う</rt></ruby>け<ruby>付<rt>つ</rt></ruby>けました。ありがとうございます。</p>
+    <p>あとで、<ruby>連絡先<rt>れんらくさき</rt></ruby>にご<ruby>連絡<rt>れんらく</rt></ruby>します。</p>
+  </section>
+
+  <section id="done-info" class="card done" data-speak="doneinfo" hidden tabindex="-1">
+    <div class="head">
+      <h2 class="nospeak">ありがとうございます</h2>
+      <button type="button" class="speak" data-audio="doneinfo"></button>
+    </div>
+    <p>ありがとうございます。</p>
+    <p><ruby>次<rt>つぎ</rt></ruby>のワークショップが<ruby>決<rt>き</rt></ruby>まったら、ご<ruby>連絡<rt>れんらく</rt></ruby>します。</p>
+  </section>
+
+  <p class="footer"><ruby>書<rt>か</rt></ruby>いてもらった<ruby>内容<rt>ないよう</rt></ruby>は、ワークショップの<ruby>連絡<rt>れんらく</rt></ruby>と<ruby>準備<rt>じゅんび</rt></ruby>だけに<ruby>使<rt>つか</rt></ruby>います。</p>
+</main>
+
+<script>
+(function () {
+  // ▼ Apps Script を「ウェブアプリ」として公開したときの URL をここに貼ります
+  var GAS_URL = '';
+
+  var params = new URLSearchParams(location.search);
+  var DEMO = params.get('demo'); // 確認用: ?demo=1 ／ ?demo=full
+  var startedAt = Date.now();
+  var isFull = false;
+  var sending = false;
+
+  var MSG = {
+    name: '<ruby>名前<rt>なまえ</rt></ruby>を<ruby>書<rt>か</rt></ruby>いてください。',
+    pick: 'ひとつ <ruby>選<rt>えら</rt></ruby>んでください。',
+    contact: '<ruby>電話番号<rt>でんわばんごう</rt></ruby>か、メールアドレスを<ruby>書<rt>か</rt></ruby>いてください。',
+    tel: '<ruby>電話番号<rt>でんわばんごう</rt></ruby>は、<ruby>数字<rt>すうじ</rt></ruby>で<ruby>書<rt>か</rt></ruby>いてください。',
+    email: 'メールアドレスの <ruby>形<rt>かたち</rt></ruby>が ちがうようです。',
+    film: '<ruby>撮影<rt>さつえい</rt></ruby>の<ruby>説明<rt>せつめい</rt></ruby>を<ruby>読<rt>よ</rt></ruby>んで、チェックをしてください。',
+    fix: '<ruby>赤<rt>あか</rt></ruby>い ところを <ruby>直<rt>なお</rt></ruby>してください。',
+    net: '<ruby>送信<rt>そうしん</rt></ruby>できませんでした。<ruby>通信<rt>つうしん</rt></ruby>を <ruby>確<rt>たし</rt></ruby>かめて、もう<ruby>一度<rt>いちど</rt></ruby> <ruby>押<rt>お</rt></ruby>してください。',
+    busy: 'いま <ruby>混<rt>こ</rt></ruby>みあっています。<ruby>少<rt>すこ</rt></ruby>し <ruby>待<rt>ま</rt></ruby>ってから、もう<ruby>一度<rt>いちど</rt></ruby> <ruby>押<rt>お</rt></ruby>してください。',
+    sending: '<ruby>送信<rt>そうしん</rt></ruby>しています…',
+    send: '<ruby>送信<rt>そうしん</rt></ruby>する',
+    nosound: '<ruby>音<rt>おと</rt></ruby>が <ruby>出<rt>で</rt></ruby>ませんでした。もう<ruby>一度<rt>いちど</rt></ruby> <ruby>押<rt>お</rt></ruby>してください。'
+  };
+
+  // ---------- よみあげ（録音した音声を再生） ----------
+  var ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor"/><path d="M16.5 8.5a5 5 0 0 1 0 7"/><path d="M19 6a8.5 8.5 0 0 1 0 12"/></svg>';
+  var STOP = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2" fill="currentColor"/></svg>';
+  var player = new Audio();
+  player.preload = 'none';
+  var playingBtn = null;
+
+  function setBtn(btn, on) {
+    btn.classList.toggle('playing', on);
+    btn.innerHTML = on ? STOP + '<span>とめる</span>' : ICON + '<span>よみあげ</span>';
+    btn.setAttribute('aria-label', on ? '読み上げをとめる' : '読み上げる');
+  }
+  function stopAudio() {
+    player.pause();
+    if (playingBtn) setBtn(playingBtn, false);
+    playingBtn = null;
+  }
+  player.addEventListener('ended', stopAudio);
+  player.addEventListener('error', function () {
+    if (playingBtn) { showToastNear(playingBtn, MSG.nosound); }
+    stopAudio();
+  });
+  document.querySelectorAll('.speak').forEach(function (btn) {
+    setBtn(btn, false);
+    btn.addEventListener('click', function () {
+      if (playingBtn === btn) { stopAudio(); return; }
+      stopAudio();
+      playingBtn = btn;
+      setBtn(btn, true);
+      player.src = 'audio/' + btn.dataset.audio + '.m4a';
+      var p = player.play();
+      if (p && p.catch) p.catch(function () {
+        if (playingBtn === btn) { showToastNear(btn, MSG.nosound); stopAudio(); }
+      });
+    });
+  });
+  function showToastNear(btn, html) {
+    var card = btn.closest('.card');
+    if (!card) return;
+    var e = card.querySelector('.speak-err');
+    if (!e) { e = document.createElement('div'); e.className = 'err speak-err show'; card.appendChild(e); }
+    e.innerHTML = html;
+    setTimeout(function () { e.remove(); }, 5000);
+  }
+
+  // ---------- 選択肢の見た目 ----------
+  var form = document.getElementById('form');
+  function refreshChoices() {
+    form.querySelectorAll('.choice').forEach(function (l) {
+      var i = l.querySelector('input');
+      l.classList.toggle('on', i.checked);
+    });
+  }
+  form.addEventListener('change', function (ev) {
+    refreshChoices();
+    var t = ev.target;
+    if (t.name === 'kind') showKind(t.value);
+    if (t.name === 'j-age') document.getElementById('minor-note').hidden = (t.value !== '10代（18歳未満）');
+    if (t.name === 'j-role' || t.name === 'i-role') {
+      t.closest('section').querySelector('.other').hidden = (t.value !== 'その他');
+    }
+    if (t.name === 'j-film') updateJoinButton();
+    var sec = t.closest('section');
+    if (sec && sec.classList.contains('has-err')) clearErr(sec);
+  });
+  form.addEventListener('input', function (ev) {
+    var sec = ev.target.closest('section');
+    if (sec && sec.classList.contains('has-err')) clearErr(sec);
+  });
+
+  function showKind(kind) {
+    document.getElementById('join').hidden = (kind !== 'join');
+    document.getElementById('info').hidden = (kind !== 'info');
+  }
+  function updateJoinButton() {
+    var ok = document.getElementById('j-film').checked;
+    var b = form.querySelector('.submit[data-kind=join]');
+    b.setAttribute('aria-disabled', ok ? 'false' : 'true');
+    document.getElementById('join-hint').hidden = ok;
+  }
+
+  // ---------- 定員 ----------
+  function applyFull() {
+    isFull = true;
+    document.getElementById('full-notice').hidden = false;
+    var joinLabel = document.getElementById('kind-join-label');
+    joinLabel.hidden = true;
+    joinLabel.querySelector('input').checked = false;
+    var infoRadio = form.querySelector('input[name=kind][value=info]');
+    infoRadio.checked = true;
+    showKind('info');
+    refreshChoices();
+  }
+  function checkStatus() {
+    if (DEMO === 'full') { applyFull(); return; }
+    if (!GAS_URL || DEMO) return;
+    fetch(GAS_URL + '?action=status', { method: 'GET', cache: 'no-store' })
+      .then(function (r) { return r.json(); })
+      .then(function (d) { if (d && d.full) applyFull(); })
+      .catch(function () { /* 確認できなくても送信時にもう一度確かめる */ });
+  }
+  checkStatus();
+
+  // ---------- 入力チェック ----------
+  function val(name) {
+    var el = form.elements[name];
+    if (!el) return '';
+    if (el.length !== undefined && !el.tagName) { // radio
+      for (var i = 0; i < el.length; i++) if (el[i].checked) return el[i].value;
+      return '';
+    }
+    if (el.type === 'checkbox') return el.checked ? el.value : '';
+    return (el.value || '').normalize('NFKC').trim();
+  }
+  function setErr(sec, html) {
+    sec.classList.add('has-err');
+    var e = sec.querySelector('.err:not(.speak-err)');
+    e.innerHTML = html; e.classList.add('show');
+  }
+  function clearErr(sec) {
+    sec.classList.remove('has-err');
+    sec.querySelectorAll('.err').forEach(function (e) { e.classList.remove('show'); e.innerHTML = ''; });
+  }
+  function sec(field) { return form.querySelector('[data-field="' + field + '"]'); }
+
+  function checkContact(p, errs) {
+    var tel = val(p + '-tel'), email = val(p + '-email');
+    var s = sec(p + '-contact');
+    if (!tel && !email) { errs.push([s, MSG.contact]); return; }
+    if (tel) {
+      var digits = tel.replace(/[^0-9]/g, '');
+      if (!/^[0-9+\-() ]+$/.test(tel) || digits.length < 10 || digits.length > 15) { errs.push([s, MSG.tel]); return; }
+    }
+    if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { errs.push([s, MSG.email]); return; }
+  }
+
+  function collect(kind) {
+    var errs = [];
+    var d = { kind: kind, website: val('website'), elapsed: Date.now() - startedAt };
+    if (kind === 'join') {
+      d.name = val('j-name'); if (!d.name) errs.push([sec('j-name'), MSG.name]);
+      d.age = val('j-age'); if (!d.age) errs.push([sec('j-age'), MSG.pick]);
+      checkContact('j', errs); d.tel = val('j-tel'); d.email = val('j-email');
+      d.role = val('j-role'); if (!d.role) errs.push([sec('j-role'), MSG.pick]);
+      d.roleOther = d.role === 'その他' ? val('j-role-other') : '';
+      d.face = val('j-face'); if (!d.face) errs.push([sec('j-face'), MSG.pick]);
+      d.care = val('j-care');
+      d.film = val('j-film'); if (!d.film) errs.push([sec('j-film'), MSG.film]);
+      d.ask = val('j-ask');
+    } else {
+      d.name = val('i-name'); if (!d.name) errs.push([sec('i-name'), MSG.name]);
+      checkContact('i', errs); d.tel = val('i-tel'); d.email = val('i-email');
+      d.role = val('i-role'); if (!d.role) errs.push([sec('i-role'), MSG.pick]);
+      d.roleOther = d.role === 'その他' ? val('i-role-other') : '';
+      d.ask = val('i-ask');
+    }
+    return { data: d, errs: errs };
+  }
+
+  // ---------- 送信 ----------
+  form.querySelectorAll('.submit').forEach(function (btn) {
+    btn.addEventListener('click', function () { submit(btn); });
+  });
+  form.addEventListener('submit', function (ev) { ev.preventDefault(); });
+
+  function submit(btn) {
+    if (sending) return;
+    var kind = btn.dataset.kind;
+    var box = document.getElementById(kind);
+    var sendErr = box.querySelector('.send-err');
+    sendErr.classList.remove('show');
+    box.querySelectorAll('section.has-err').forEach(clearErr);
+
+    var r = collect(kind);
+    if (r.errs.length) {
+      r.errs.forEach(function (x) { setErr(x[0], x[1]); });
+      sendErr.innerHTML = MSG.fix; sendErr.classList.add('show');
+      r.errs[0][0].scrollIntoView({ behavior: 'smooth', block: 'start' });
+      return;
+    }
+    stopAudio();
+    sending = true;
+    btn.disabled = true; btn.innerHTML = MSG.sending;
+
+    send(r.data).then(function (res) {
+      if (res && res.ok) {
+        finish(kind);
+      } else if (res && res.reason === 'full') {
+        applyFull();
+        document.getElementById('full-notice').scrollIntoView({ behavior: 'smooth', block: 'start' });
+        document.getElementById('full-notice').focus({ preventScroll: true });
+      } else {
+        sendErr.innerHTML = (res && res.reason === 'busy') ? MSG.busy : MSG.net;
+        sendErr.classList.add('show');
+      }
+    }).catch(function () {
+      sendErr.innerHTML = MSG.net; sendErr.classList.add('show');
+    }).then(function () {
+      sending = false;
+      btn.disabled = false; btn.innerHTML = MSG.send;
+    });
+  }
+
+  function send(data) {
+    if (DEMO) {
+      return new Promise(function (ok) {
+        setTimeout(function () { ok(DEMO === 'full' && data.kind === 'join' ? { ok: false, reason: 'full' } : { ok: true }); }, 700);
+      });
+    }
+    if (!GAS_URL) return Promise.reject(new Error('GAS_URL が未設定です'));
+    // text/plain で送ると、余分な確認通信なしで Apps Script に届きます
+    return fetch(GAS_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify(data)
+    }).then(function (r) { return r.json(); });
+  }
+
+  function finish(kind) {
+    form.reset();
+    form.hidden = true;
+    document.getElementById('top').hidden = true;
+    document.querySelectorAll('main > section.card:not(.done)').forEach(function (s) { s.hidden = true; });
+    var done = document.getElementById(kind === 'join' ? 'done-join' : 'done-info');
+    done.hidden = false;
+    window.scrollTo(0, 0);
+    done.focus({ preventScroll: true });
+  }
+})();
+</script>
+</body>
+</html>
