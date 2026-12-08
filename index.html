@@ -126,6 +126,7 @@
   .after-submit { margin-top: 8px; }
   .hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
   [hidden] { display: none !important; }
+  .hero { display: block; width: 100%; height: auto; border-radius: 10px; margin: 8px 0 12px; background: #e9e9e9; }
   .done h2 { font-size: 1.35em; }
   .footer { margin-top: 32px; font-size: 0.85em; color: var(--muted); }
 </style>
@@ -140,6 +141,9 @@
   <section id="top" class="card" data-speak="intro">
     <h1><ruby>柔<rt>やわ</rt></ruby>らかい<ruby>彫刻<rt>ちょうこく</rt></ruby>、ゆっくり<ruby>溶<rt>と</rt></ruby>ける</h1>
     <p class="sub"><ruby>話<rt>はな</rt></ruby>しながら、<ruby>手<rt>て</rt></ruby>を<ruby>動<rt>うご</rt></ruby>かすワークショップ</p>
+    <video id="hachi" class="hero" src="media/hachi.mp4" poster="media/hachi.jpg" width="500" height="332"
+      muted loop playsinline autoplay preload="metadata"
+      aria-label="黒い粘土の犬の彫刻が、ゆっくり溶けて、平たくなっていく映像"></video>
     <p><button type="button" class="speak" data-audio="intro"></button></p>
     <p>テーブルをかこんで、おしゃべりをします。</p>
     <p><ruby>話<rt>はな</rt></ruby>した<ruby>言葉<rt>ことば</rt></ruby>は、<ruby>画面<rt>がめん</rt></ruby>に<ruby>文字<rt>もじ</rt></ruby>や<ruby>絵<rt>え</rt></ruby>として<ruby>映<rt>うつ</rt></ruby>ります。</p>
@@ -480,6 +484,15 @@
     e.innerHTML = html;
     setTimeout(function () { e.remove(); }, 5000);
   }
+
+  // ---------- 映像：動きを減らす設定なら止める／タップで止める・動かす ----------
+  var hachi = document.getElementById('hachi');
+  if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    hachi.removeAttribute('autoplay'); hachi.pause();
+  }
+  hachi.addEventListener('click', function () {
+    if (hachi.paused) { var p = hachi.play(); if (p && p.catch) p.catch(function () {}); } else { hachi.pause(); }
+  });
 
   // ---------- 選択肢の見た目 ----------
   var form = document.getElementById('form');
