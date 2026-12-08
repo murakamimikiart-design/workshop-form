@@ -127,11 +127,10 @@
   .hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
   [hidden] { display: none !important; }
   .hero { display: block; width: 100%; height: auto; border-radius: 10px; margin: 8px 0 12px; background: #e9e9e9; }
-  .hero.top { margin: 0 0 4px; border-radius: 14px; }
   .side { width: 42%; max-width: 220px; height: auto; border-radius: 10px; margin: 6px 0 8px; }
   .side.right { float: right; margin-left: 12px; }
   .side.left { float: left; margin-right: 12px; }
-  #top::after { content: ""; display: block; clear: both; }
+  #top::after, dl::after { content: ""; display: block; clear: both; }
   .done h2 { font-size: 1.35em; }
   .footer { margin-top: 32px; font-size: 0.85em; color: var(--muted); }
 </style>
@@ -143,19 +142,17 @@
   </noscript>
 
   <!-- ===== 最初の説明 ===== -->
-  <video id="hachi" class="hero top" src="media/hachi.mp4" poster="media/hachi.jpg" width="500" height="332"
-    muted loop playsinline autoplay preload="metadata"
-    aria-label="黒い粘土の犬の彫刻が、ゆっくり溶けて、平たくなっていく映像"></video>
   <section id="top" class="card" data-speak="intro">
     <h1>⟦柔|やわ⟧らかい⟦彫刻|ちょうこく⟧、ゆっくり⟦溶|と⟧ける</h1>
     <p class="sub">⟦話|はな⟧しながら、⟦手|て⟧を⟦動|うご⟧かすワークショップ</p>
+    <video id="hachi" class="hero" src="media/hachi.mp4" poster="media/hachi.jpg" width="500" height="332"
+      muted loop playsinline autoplay preload="metadata"
+      aria-label="黒い粘土の犬の彫刻が、ゆっくり溶けて、平たくなっていく映像"></video>
     <p><button type="button" class="speak" data-audio="intro"></button></p>
     <p>テーブルをかこんで、おしゃべりをします。</p>
     <p>⟦話|はな⟧した⟦言葉|ことば⟧は、⟦画面|がめん⟧に⟦文字|もじ⟧や⟦絵|え⟧として⟦映|うつ⟧ります。</p>
-    <img class="side right" src="media/putty.jpg" width="600" height="600" alt="両手で、緑色のやわらかい粘土をのばしている写真">
     <p>この⟦机|つくえ⟧の⟦上|うえ⟧を「ひとつの⟦世界|せかい⟧」と⟦考|かんが⟧えて、その⟦世界|せかい⟧にあるものを、やわらかい⟦粘土|ねんど⟧（セラピーパテ）で⟦作|つく⟧ります。</p>
     <p>⟦粘土|ねんど⟧は、ゆっくりと⟦溶|と⟧けて、⟦平|ひら⟧たくなっていきます。</p>
-    <img class="side left" src="media/table.jpg" width="600" height="388" alt="白いテーブルに、気球や太陽の絵が描かれ、黄色い粘土が気球のかごになっている写真">
     <p>⟦手|て⟧を⟦動|うご⟧かしているときは、⟦完成|かんせい⟧をめざさなくて⟦大丈夫|だいじょうぶ⟧です。テーブルの⟦上|うえ⟧で⟦足|た⟧りないものを⟦描|か⟧き⟦足|た⟧すこともできます。</p>
     <p>⟦話|はな⟧しながら、いっしょに⟦時間|じかん⟧をつくっていきましょう。</p>
     <p>⟦言葉|ことば⟧に⟦頼|たよ⟧らず、⟦手|て⟧を⟦動|うご⟧かすだけの⟦参加|さんか⟧も⟦歓迎|かんげい⟧します。</p>
@@ -171,6 +168,7 @@
       <dd>⟪2027|にせんにじゅうなな⟫⟦年|ねん⟧ ⟪3|さん⟫⟦月|がつ⟧⟪6|むい⟫⟦日|か⟧（⟦土|ど|どようび⟧）<br>⟪14:00〜16:30|じゅうよじから、じゅうろくじはん⟫（⟦開場|かいじょう⟧ ⟪13:30|じゅうさんじはん⟫）</dd>
       <dt>⟦場所|ばしょ⟧</dt>
       <dd>⟦京都光華大学|きょうとこうかだいがく⟧ ⟦慈光館|じこうかん⟧ ⟪6|ろっ⟫⟦階|かい⟧ ⟦太子堂|たいしどう⟧</dd>
+      <img class="side right" src="media/table.jpg" width="600" height="388" alt="白いテーブルに、気球や太陽の絵が描かれ、黄色い粘土が気球のかごになっている写真">
       <dt>⟦参加費|さんかひ⟧</dt>
       <dd>⟦無料|むりょう⟧</dd>
       <dt>⟦募集人数|ぼしゅうにんずう⟧</dt>
