@@ -131,6 +131,15 @@
   .side.right { float: right; margin-left: 12px; }
   .side.left { float: left; margin-right: 12px; }
   #top::after, dl::after { content: ""; display: block; clear: both; }
+  .note-box { background: var(--note); border: 2px solid var(--line); border-radius: 10px; padding: 10px 12px; margin: 8px 0; }
+  .note-box p { margin: 0 0 6px; font-weight: bold; }
+  .row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+  .go-info {
+    min-height: 56px; padding: 6px 16px; border: none; border-radius: 12px;
+    background: var(--primary); color: var(--primary-text);
+    font: inherit; font-size: 0.95em; font-weight: bold; line-height: 2; cursor: pointer;
+  }
+  .go-info rt { color: var(--primary-text); }
   .done h2 { font-size: 1.35em; }
   .footer { margin-top: 32px; font-size: 0.85em; color: var(--muted); }
 </style>
@@ -172,9 +181,9 @@
       <dt>⟦参加費|さんかひ⟧</dt>
       <dd>⟦無料|むりょう⟧</dd>
       <dt>⟦募集人数|ぼしゅうにんずう⟧</dt>
-      <dd>⟪8|はち⟫⟦名|めい⟧・⟦先着順|せんちゃくじゅん⟧</dd>
+      <dd>⟪8|はち⟫⟦名|めい⟧・⟦先着順|せんちゃくじゅん⟧<br>⟦失語症|しつごしょう⟧のある⟦方|かた⟧ ⟪4|よん⟫⟦名|めい⟧<br>サポーター・⟦作業療法士|さぎょうりょうほうし⟧・⟦言語聴覚士|げんごちょうかくし⟧・⟦学生|がくせい⟧など ⟪4|よん⟫⟦名|めい⟧</dd>
       <dt>⟦対象|たいしょう⟧</dt>
-      <dd>⟪10|じゅう⟫⟦代|だい⟧から⟪40|よんじゅう⟫⟦代|だい⟧までの⟦方|かた⟧（⟦失語症|しつごしょう⟧のある⟦方|かた⟧、⟦失語症|しつごしょう⟧サポーター、⟦作業療法士|さぎょうりょうほうし⟧、⟦言語聴覚士|げんごちょうかくし⟧など）<br>⟪18|じゅうはっ⟫⟦歳|さい⟧より⟦下|した⟧の⟦方|かた⟧は、⟦保護者|ほごしゃ⟧の⟦同意|どうい⟧も⟦必要|ひつよう⟧です。</dd>
+      <dd>⟪10|じゅう⟫⟦代|だい⟧から⟪40|よんじゅう⟫⟦代|だい⟧までの⟦方|かた⟧（⟦失語症|しつごしょう⟧のある⟦方|かた⟧、⟦失語症|しつごしょう⟧サポーター、⟦作業療法士|さぎょうりょうほうし⟧、⟦言語聴覚士|げんごちょうかくし⟧、⟦学生|がくせい⟧など）<br>⟪18|じゅうはっ⟫⟦歳|さい⟧より⟦下|した⟧の⟦方|かた⟧は、⟦保護者|ほごしゃ⟧の⟦同意|どうい⟧も⟦必要|ひつよう⟧です。</dd>
       <dt>アクセス</dt>
       <dd>⟦京都駅|きょうとえき⟧から ⟦市|し⟧バス・⟦京阪|けいはん⟧バス「⟦光華学園前|こうかがくえんまえ⟧」⟦下車|げしゃ⟧すぐ<br>⟦阪急電車|はんきゅうでんしゃ⟧「⟦西京極駅|にしきょうごくえき⟧」から ⟦徒歩|とほ⟧ ⟪10|じっ⟫⟦分|ぷん⟧</dd>
       <img class="side right" src="media/putty.jpg" width="600" height="600" alt="両手で、緑色のやわらかい粘土をのばしている写真">
@@ -264,12 +273,22 @@
           <h2><span class="num">4</span>⟦参加|さんか⟧の⟦立場|たちば⟧<span class="badge">⟦必須|ひっす⟧</span></h2>
           <button type="button" class="speak" data-audio="j4"></button>
         </div>
+        <div class="group-full note-box" id="gf-aphasia" data-speak="gfa" hidden>
+          <p>⟦失語症|しつごしょう⟧のある⟦方|かた⟧は、⟦定員|ていいん⟧になりました。</p>
+          <p>⟦今後|こんご⟧の⟦案内|あんない⟧がほしい⟦方|かた⟧は、⟦下|した⟧のボタンを⟦押|お⟧してください。</p>
+          <div class="row"><button type="button" class="speak" data-audio="gfa"></button><button type="button" class="go-info">⟦今後|こんご⟧の⟦案内|あんない⟧の⟦申|もう⟧し⟦込|こ⟧みへ</button></div>
+        </div>
+        <div class="group-full note-box" id="gf-others" data-speak="gfo" hidden>
+          <p>サポーター・⟦作業療法士|さぎょうりょうほうし⟧・⟦言語聴覚士|げんごちょうかくし⟧・その⟦他|た⟧（⟦学生|がくせい⟧など）の⟦方|かた⟧は、⟦定員|ていいん⟧になりました。</p>
+          <p>⟦今後|こんご⟧の⟦案内|あんない⟧がほしい⟦方|かた⟧は、⟦下|した⟧のボタンを⟦押|お⟧してください。</p>
+          <div class="row"><button type="button" class="speak" data-audio="gfo"></button><button type="button" class="go-info">⟦今後|こんご⟧の⟦案内|あんない⟧の⟦申|もう⟧し⟦込|こ⟧みへ</button></div>
+        </div>
         <div class="choices">
-          <label class="choice"><input type="radio" name="j-role" value="失語症のある方"><span>⟦失語症|しつごしょう⟧のある⟦方|かた⟧</span></label>
-          <label class="choice"><input type="radio" name="j-role" value="失語症サポーター"><span>⟦失語症|しつごしょう⟧サポーター</span></label>
-          <label class="choice"><input type="radio" name="j-role" value="作業療法士"><span>⟦作業療法士|さぎょうりょうほうし⟧</span></label>
-          <label class="choice"><input type="radio" name="j-role" value="言語聴覚士"><span>⟦言語聴覚士|げんごちょうかくし⟧</span></label>
-          <label class="choice"><input type="radio" name="j-role" value="その他"><span>その⟦他|た⟧</span></label>
+          <label class="choice" data-group="aphasia"><input type="radio" name="j-role" value="失語症のある方"><span>⟦失語症|しつごしょう⟧のある⟦方|かた⟧</span></label>
+          <label class="choice" data-group="others"><input type="radio" name="j-role" value="失語症サポーター"><span>⟦失語症|しつごしょう⟧サポーター</span></label>
+          <label class="choice" data-group="others"><input type="radio" name="j-role" value="作業療法士"><span>⟦作業療法士|さぎょうりょうほうし⟧</span></label>
+          <label class="choice" data-group="others"><input type="radio" name="j-role" value="言語聴覚士"><span>⟦言語聴覚士|げんごちょうかくし⟧</span></label>
+          <label class="choice" data-group="others"><input type="radio" name="j-role" value="その他"><span>その⟦他|た⟧（⟦学生|がくせい⟧など）</span></label>
         </div>
         <div class="other" hidden>
           <label class="field-label nospeak" for="j-role-other">その⟦他|た⟧の⟦内容|ないよう⟧（なくても⟦大丈夫|だいじょうぶ⟧です）</label>
@@ -375,7 +394,7 @@
           <label class="choice"><input type="radio" name="i-role" value="失語症サポーター"><span>⟦失語症|しつごしょう⟧サポーター</span></label>
           <label class="choice"><input type="radio" name="i-role" value="作業療法士"><span>⟦作業療法士|さぎょうりょうほうし⟧</span></label>
           <label class="choice"><input type="radio" name="i-role" value="言語聴覚士"><span>⟦言語聴覚士|げんごちょうかくし⟧</span></label>
-          <label class="choice"><input type="radio" name="i-role" value="その他"><span>その⟦他|た⟧</span></label>
+          <label class="choice"><input type="radio" name="i-role" value="その他"><span>その⟦他|た⟧（⟦学生|がくせい⟧など）</span></label>
         </div>
         <div class="other" hidden>
           <label class="field-label nospeak" for="i-role-other">その⟦他|た⟧の⟦内容|ないよう⟧（なくても⟦大丈夫|だいじょうぶ⟧です）</label>
@@ -548,12 +567,37 @@
     showKind('info');
     refreshChoices();
   }
+  // 立場ごとの定員：失語症のある方 4 名／それ以外 4 名
+  function closeGroup(g) {
+    form.querySelectorAll('.choice[data-group="' + g + '"]').forEach(function (l) {
+      var i = l.querySelector('input');
+      if (i.checked) { i.checked = false; l.closest('section').querySelector('.other').hidden = true; }
+      l.hidden = true;
+    });
+    document.getElementById(g === 'aphasia' ? 'gf-aphasia' : 'gf-others').hidden = false;
+    refreshChoices();
+  }
+  function applyStatus(d) {
+    if (!d) return;
+    if (d.full) { applyFull(); return; }
+    if (d.aphasiaFull) closeGroup('aphasia');
+    if (d.othersFull) closeGroup('others');
+  }
+  form.querySelectorAll('.go-info').forEach(function (b) {
+    b.addEventListener('click', function () {
+      var r = form.querySelector('input[name=kind][value=info]');
+      r.checked = true; showKind('info'); refreshChoices();
+      document.getElementById('q-kind').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+  });
   function checkStatus() {
     if (DEMO === 'full') { applyFull(); return; }
+    if (DEMO === 'aphasia') { applyStatus({ aphasiaFull: true }); return; }
+    if (DEMO === 'others') { applyStatus({ othersFull: true }); return; }
     if (!GAS_URL || DEMO) return;
     fetch(GAS_URL + '?action=status', { method: 'GET', cache: 'no-store' })
       .then(function (r) { return r.json(); })
-      .then(function (d) { if (d && d.full) applyFull(); })
+      .then(applyStatus)
       .catch(function () { /* 確認できなくても送信時にもう一度確かめる */ });
   }
   checkStatus();
@@ -642,6 +686,10 @@
     send(r.data).then(function (res) {
       if (res && res.ok) {
         finish(kind);
+      } else if (res && res.reason === 'groupfull') {
+        applyStatus(res);
+        var gf = document.getElementById(res.group === 'aphasia' ? 'gf-aphasia' : 'gf-others');
+        gf.closest('section').scrollIntoView({ behavior: 'smooth', block: 'start' });
       } else if (res && res.reason === 'full') {
         applyFull();
         document.getElementById('full-notice').scrollIntoView({ behavior: 'smooth', block: 'start' });

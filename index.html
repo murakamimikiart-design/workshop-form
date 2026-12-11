@@ -131,6 +131,15 @@
   .side.right { float: right; margin-left: 12px; }
   .side.left { float: left; margin-right: 12px; }
   #top::after, dl::after { content: ""; display: block; clear: both; }
+  .note-box { background: var(--note); border: 2px solid var(--line); border-radius: 10px; padding: 10px 12px; margin: 8px 0; }
+  .note-box p { margin: 0 0 6px; font-weight: bold; }
+  .row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+  .go-info {
+    min-height: 56px; padding: 6px 16px; border: none; border-radius: 12px;
+    background: var(--primary); color: var(--primary-text);
+    font: inherit; font-size: 0.95em; font-weight: bold; line-height: 2; cursor: pointer;
+  }
+  .go-info rt { color: var(--primary-text); }
   .done h2 { font-size: 1.35em; }
   .footer { margin-top: 32px; font-size: 0.85em; color: var(--muted); }
 </style>
@@ -172,9 +181,9 @@
       <dt><ruby>参加費<rt>さんかひ</rt></ruby></dt>
       <dd><ruby>無料<rt>むりょう</rt></ruby></dd>
       <dt><ruby>募集人数<rt>ぼしゅうにんずう</rt></ruby></dt>
-      <dd>8<ruby>名<rt>めい</rt></ruby>・<ruby>先着順<rt>せんちゃくじゅん</rt></ruby></dd>
+      <dd>8<ruby>名<rt>めい</rt></ruby>・<ruby>先着順<rt>せんちゃくじゅん</rt></ruby><br><ruby>失語症<rt>しつごしょう</rt></ruby>のある<ruby>方<rt>かた</rt></ruby> 4<ruby>名<rt>めい</rt></ruby><br>サポーター・<ruby>作業療法士<rt>さぎょうりょうほうし</rt></ruby>・<ruby>言語聴覚士<rt>げんごちょうかくし</rt></ruby>・<ruby>学生<rt>がくせい</rt></ruby>など 4<ruby>名<rt>めい</rt></ruby></dd>
       <dt><ruby>対象<rt>たいしょう</rt></ruby></dt>
-      <dd>10<ruby>代<rt>だい</rt></ruby>から40<ruby>代<rt>だい</rt></ruby>までの<ruby>方<rt>かた</rt></ruby>（<ruby>失語症<rt>しつごしょう</rt></ruby>のある<ruby>方<rt>かた</rt></ruby>、<ruby>失語症<rt>しつごしょう</rt></ruby>サポーター、<ruby>作業療法士<rt>さぎょうりょうほうし</rt></ruby>、<ruby>言語聴覚士<rt>げんごちょうかくし</rt></ruby>など）<br>18<ruby>歳<rt>さい</rt></ruby>より<ruby>下<rt>した</rt></ruby>の<ruby>方<rt>かた</rt></ruby>は、<ruby>保護者<rt>ほごしゃ</rt></ruby>の<ruby>同意<rt>どうい</rt></ruby>も<ruby>必要<rt>ひつよう</rt></ruby>です。</dd>
+      <dd>10<ruby>代<rt>だい</rt></ruby>から40<ruby>代<rt>だい</rt></ruby>までの<ruby>方<rt>かた</rt></ruby>（<ruby>失語症<rt>しつごしょう</rt></ruby>のある<ruby>方<rt>かた</rt></ruby>、<ruby>失語症<rt>しつごしょう</rt></ruby>サポーター、<ruby>作業療法士<rt>さぎょうりょうほうし</rt></ruby>、<ruby>言語聴覚士<rt>げんごちょうかくし</rt></ruby>、<ruby>学生<rt>がくせい</rt></ruby>など）<br>18<ruby>歳<rt>さい</rt></ruby>より<ruby>下<rt>した</rt></ruby>の<ruby>方<rt>かた</rt></ruby>は、<ruby>保護者<rt>ほごしゃ</rt></ruby>の<ruby>同意<rt>どうい</rt></ruby>も<ruby>必要<rt>ひつよう</rt></ruby>です。</dd>
       <dt>アクセス</dt>
       <dd><ruby>京都駅<rt>きょうとえき</rt></ruby>から <ruby>市<rt>し</rt></ruby>バス・<ruby>京阪<rt>けいはん</rt></ruby>バス「<ruby>光華学園前<rt>こうかがくえんまえ</rt></ruby>」<ruby>下車<rt>げしゃ</rt></ruby>すぐ<br><ruby>阪急電車<rt>はんきゅうでんしゃ</rt></ruby>「<ruby>西京極駅<rt>にしきょうごくえき</rt></ruby>」から <ruby>徒歩<rt>とほ</rt></ruby> 10<ruby>分<rt>ぷん</rt></ruby></dd>
       <img class="side right" src="media/putty.jpg" width="600" height="600" alt="両手で、緑色のやわらかい粘土をのばしている写真">
@@ -264,12 +273,22 @@
           <h2><span class="num">4</span><ruby>参加<rt>さんか</rt></ruby>の<ruby>立場<rt>たちば</rt></ruby><span class="badge"><ruby>必須<rt>ひっす</rt></ruby></span></h2>
           <button type="button" class="speak" data-audio="j4"></button>
         </div>
+        <div class="group-full note-box" id="gf-aphasia" data-speak="gfa" hidden>
+          <p><ruby>失語症<rt>しつごしょう</rt></ruby>のある<ruby>方<rt>かた</rt></ruby>は、<ruby>定員<rt>ていいん</rt></ruby>になりました。</p>
+          <p><ruby>今後<rt>こんご</rt></ruby>の<ruby>案内<rt>あんない</rt></ruby>がほしい<ruby>方<rt>かた</rt></ruby>は、<ruby>下<rt>した</rt></ruby>のボタンを<ruby>押<rt>お</rt></ruby>してください。</p>
+          <div class="row"><button type="button" class="speak" data-audio="gfa"></button><button type="button" class="go-info"><ruby>今後<rt>こんご</rt></ruby>の<ruby>案内<rt>あんない</rt></ruby>の<ruby>申<rt>もう</rt></ruby>し<ruby>込<rt>こ</rt></ruby>みへ</button></div>
+        </div>
+        <div class="group-full note-box" id="gf-others" data-speak="gfo" hidden>
+          <p>サポーター・<ruby>作業療法士<rt>さぎょうりょうほうし</rt></ruby>・<ruby>言語聴覚士<rt>げんごちょうかくし</rt></ruby>・その<ruby>他<rt>た</rt></ruby>（<ruby>学生<rt>がくせい</rt></ruby>など）の<ruby>方<rt>かた</rt></ruby>は、<ruby>定員<rt>ていいん</rt></ruby>になりました。</p>
+          <p><ruby>今後<rt>こんご</rt></ruby>の<ruby>案内<rt>あんない</rt></ruby>がほしい<ruby>方<rt>かた</rt></ruby>は、<ruby>下<rt>した</rt></ruby>のボタンを<ruby>押<rt>お</rt></ruby>してください。</p>
+          <div class="row"><button type="button" class="speak" data-audio="gfo"></button><button type="button" class="go-info"><ruby>今後<rt>こんご</rt></ruby>の<ruby>案内<rt>あんない</rt></ruby>の<ruby>申<rt>もう</rt></ruby>し<ruby>込<rt>こ</rt></ruby>みへ</button></div>
+        </div>
         <div class="choices">
-          <label class="choice"><input type="radio" name="j-role" value="失語症のある方"><span><ruby>失語症<rt>しつごしょう</rt></ruby>のある<ruby>方<rt>かた</rt></ruby></span></label>
-          <label class="choice"><input type="radio" name="j-role" value="失語症サポーター"><span><ruby>失語症<rt>しつごしょう</rt></ruby>サポーター</span></label>
-          <label class="choice"><input type="radio" name="j-role" value="作業療法士"><span><ruby>作業療法士<rt>さぎょうりょうほうし</rt></ruby></span></label>
-          <label class="choice"><input type="radio" name="j-role" value="言語聴覚士"><span><ruby>言語聴覚士<rt>げんごちょうかくし</rt></ruby></span></label>
-          <label class="choice"><input type="radio" name="j-role" value="その他"><span>その<ruby>他<rt>た</rt></ruby></span></label>
+          <label class="choice" data-group="aphasia"><input type="radio" name="j-role" value="失語症のある方"><span><ruby>失語症<rt>しつごしょう</rt></ruby>のある<ruby>方<rt>かた</rt></ruby></span></label>
+          <label class="choice" data-group="others"><input type="radio" name="j-role" value="失語症サポーター"><span><ruby>失語症<rt>しつごしょう</rt></ruby>サポーター</span></label>
+          <label class="choice" data-group="others"><input type="radio" name="j-role" value="作業療法士"><span><ruby>作業療法士<rt>さぎょうりょうほうし</rt></ruby></span></label>
+          <label class="choice" data-group="others"><input type="radio" name="j-role" value="言語聴覚士"><span><ruby>言語聴覚士<rt>げんごちょうかくし</rt></ruby></span></label>
+          <label class="choice" data-group="others"><input type="radio" name="j-role" value="その他"><span>その<ruby>他<rt>た</rt></ruby>（<ruby>学生<rt>がくせい</rt></ruby>など）</span></label>
         </div>
         <div class="other" hidden>
           <label class="field-label nospeak" for="j-role-other">その<ruby>他<rt>た</rt></ruby>の<ruby>内容<rt>ないよう</rt></ruby>（なくても<ruby>大丈夫<rt>だいじょうぶ</rt></ruby>です）</label>
@@ -375,7 +394,7 @@
           <label class="choice"><input type="radio" name="i-role" value="失語症サポーター"><span><ruby>失語症<rt>しつごしょう</rt></ruby>サポーター</span></label>
           <label class="choice"><input type="radio" name="i-role" value="作業療法士"><span><ruby>作業療法士<rt>さぎょうりょうほうし</rt></ruby></span></label>
           <label class="choice"><input type="radio" name="i-role" value="言語聴覚士"><span><ruby>言語聴覚士<rt>げんごちょうかくし</rt></ruby></span></label>
-          <label class="choice"><input type="radio" name="i-role" value="その他"><span>その<ruby>他<rt>た</rt></ruby></span></label>
+          <label class="choice"><input type="radio" name="i-role" value="その他"><span>その<ruby>他<rt>た</rt></ruby>（<ruby>学生<rt>がくせい</rt></ruby>など）</span></label>
         </div>
         <div class="other" hidden>
           <label class="field-label nospeak" for="i-role-other">その<ruby>他<rt>た</rt></ruby>の<ruby>内容<rt>ないよう</rt></ruby>（なくても<ruby>大丈夫<rt>だいじょうぶ</rt></ruby>です）</label>
@@ -548,12 +567,37 @@
     showKind('info');
     refreshChoices();
   }
+  // 立場ごとの定員：失語症のある方 4 名／それ以外 4 名
+  function closeGroup(g) {
+    form.querySelectorAll('.choice[data-group="' + g + '"]').forEach(function (l) {
+      var i = l.querySelector('input');
+      if (i.checked) { i.checked = false; l.closest('section').querySelector('.other').hidden = true; }
+      l.hidden = true;
+    });
+    document.getElementById(g === 'aphasia' ? 'gf-aphasia' : 'gf-others').hidden = false;
+    refreshChoices();
+  }
+  function applyStatus(d) {
+    if (!d) return;
+    if (d.full) { applyFull(); return; }
+    if (d.aphasiaFull) closeGroup('aphasia');
+    if (d.othersFull) closeGroup('others');
+  }
+  form.querySelectorAll('.go-info').forEach(function (b) {
+    b.addEventListener('click', function () {
+      var r = form.querySelector('input[name=kind][value=info]');
+      r.checked = true; showKind('info'); refreshChoices();
+      document.getElementById('q-kind').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+  });
   function checkStatus() {
     if (DEMO === 'full') { applyFull(); return; }
+    if (DEMO === 'aphasia') { applyStatus({ aphasiaFull: true }); return; }
+    if (DEMO === 'others') { applyStatus({ othersFull: true }); return; }
     if (!GAS_URL || DEMO) return;
     fetch(GAS_URL + '?action=status', { method: 'GET', cache: 'no-store' })
       .then(function (r) { return r.json(); })
-      .then(function (d) { if (d && d.full) applyFull(); })
+      .then(applyStatus)
       .catch(function () { /* 確認できなくても送信時にもう一度確かめる */ });
   }
   checkStatus();
@@ -642,6 +686,10 @@
     send(r.data).then(function (res) {
       if (res && res.ok) {
         finish(kind);
+      } else if (res && res.reason === 'groupfull') {
+        applyStatus(res);
+        var gf = document.getElementById(res.group === 'aphasia' ? 'gf-aphasia' : 'gf-others');
+        gf.closest('section').scrollIntoView({ behavior: 'smooth', block: 'start' });
       } else if (res && res.reason === 'full') {
         applyFull();
         document.getElementById('full-notice').scrollIntoView({ behavior: 'smooth', block: 'start' });

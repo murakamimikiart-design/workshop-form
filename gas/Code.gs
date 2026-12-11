@@ -6,10 +6,12 @@
  * 回答はこのスプレッドシートだけに保存されます（メール送信・ログ出力はしません）。
  *
  * キャンセルが出たら、「参加申込」シートのその人の行を削除すると、
- * 1 人分の空きができます（行の数で定員を数えています）。
+ * その立場の 1 人分の空きができます（「参加の立場」の列で人数を数えています）。
  */
 
-var CAPACITY = 8;                 // 定員
+// 定員：失語症のある方 4 名、それ以外（サポーター・作業療法士・言語聴覚士・その他）4 名
+var SEATS = { aphasia: 4, others: 4 };
+var APHASIA_ROLE = '失語症のある方';
 var JOIN_SHEET = '参加申込';
 var INFO_SHEET = '今後の案内';
 var MAX_PER_10MIN = 30;           // 10分あたりの受付上限（いたずらの連続送信対策）
@@ -25,7 +27,7 @@ var FACES = ['はい', 'いいえ'];
 function doGet(e) {
   var p = (e && e.parameter) || {};
   if (p.action === 'status') {
-    return json_({ ok: true, full: joinCount_() >= CAPACITY });
+    return json_(statusOf_(joinCounts_()));
   }
   return json_({ ok: true });
 }
@@ -54,7 +56,14 @@ function doPost(e) {
     if (v.kind === 'join') {
       var sh = sheet_(JOIN_SHEET, JOIN_HEADERS);
       if (isDuplicate_(sh, v, 4, 5)) return json_({ ok: true }); // 二重送信は 1 件として扱う
-      if (sh.getLastRow() - 1 >= CAPACITY) return json_({ ok: false, reason: 'full' });
+      var c = joinCounts_();
+      var st = statusOf_(c);
+      if (st.full) return json_({ ok: false, reason: 'full' });
+      var grp = group_(v.role);
+      if (c[grp] >= SEATS[grp]) {
+        st.ok = false; st.reason = 'groupfull'; st.group = grp;
+        return json_(st);
+      }
       sh.appendRow([now, safe_(v.name), v.age, tel_(v.tel), safe_(v.email), v.role, safe_(v.roleOther), v.face, safe_(v.care), '理解しました', safe_(v.ask)]);
     } else {
       var sh2 = sheet_(INFO_SHEET, INFO_HEADERS);
@@ -153,9 +162,27 @@ function sheet_(name, headers) {
   return sh;
 }
 
-function joinCount_() {
+function group_(role) {
+  return role === APHASIA_ROLE ? 'aphasia' : 'others';
+}
+
+// 「参加申込」シートの「参加の立場」（6 列目）を数える
+function joinCounts_() {
+  var c = { aphasia: 0, others: 0 };
   var sh = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(JOIN_SHEET);
-  return sh ? Math.max(0, sh.getLastRow() - 1) : 0;
+  if (!sh || sh.getLastRow() < 2) return c;
+  var roles = sh.getRange(2, 6, sh.getLastRow() - 1, 1).getDisplayValues();
+  for (var i = 0; i < roles.length; i++) {
+    var r = String(roles[i][0]).trim();
+    if (!r) continue;
+    c[group_(r)]++;
+  }
+  return c;
+}
+
+function statusOf_(c) {
+  var a = c.aphasia >= SEATS.aphasia, o = c.others >= SEATS.others;
+  return { ok: true, full: a && o, aphasiaFull: a, othersFull: o };
 }
 
 function json_(obj) {
