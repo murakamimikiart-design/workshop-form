@@ -140,6 +140,9 @@
     font: inherit; font-size: 0.95em; font-weight: bold; line-height: 2; cursor: pointer;
   }
   .go-info rt { color: var(--primary-text); }
+  .credit { margin-top: 24px; padding-top: 12px; border-top: 2px solid var(--line); }
+  .credit .speak { margin-top: 8px; }
+  .credit a { color: var(--primary); overflow-wrap: anywhere; }
   .done h2 { font-size: 1.35em; }
   .footer { margin-top: 32px; font-size: 0.85em; color: var(--muted); }
 </style>
@@ -437,6 +440,17 @@
   </section>
 
   <p class="footer"><ruby>書<rt>か</rt></ruby>いてもらった<ruby>内容<rt>ないよう</rt></ruby>は、ワークショップの<ruby>連絡<rt>れんらく</rt></ruby>と<ruby>準備<rt>じゅんび</rt></ruby>だけに<ruby>使<rt>つか</rt></ruby>います。</p>
+
+  <!-- ===== 主催・協力 ===== -->
+  <footer class="credit" data-speak="credit">
+    <dl>
+      <dt><ruby>主催<rt>しゅさい</rt></ruby></dt>
+      <dd><ruby>村上<rt>むらかみ</rt></ruby><ruby>美樹<rt>みき</rt></ruby><br><span class="nospeak">web：<a href="https://murakamimiki.com/" target="_blank" rel="noopener">https://murakamimiki.com/</a></span></dd>
+      <dt><ruby>協力<rt>きょうりょく</rt></ruby></dt>
+      <dd><ruby>一般社団法人<rt>いっぱんしゃだんほうじん</rt></ruby>HAPS<br><ruby>公益財団法人<rt>こうえきざいだんほうじん</rt></ruby>ハーモニック<ruby>伊藤財団<rt>いとうざいだん</rt></ruby></dd>
+    </dl>
+    <button type="button" class="speak" data-audio="credit"></button>
+  </footer>
 </main>
 
 <script>

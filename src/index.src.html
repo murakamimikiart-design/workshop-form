@@ -140,6 +140,9 @@
     font: inherit; font-size: 0.95em; font-weight: bold; line-height: 2; cursor: pointer;
   }
   .go-info rt { color: var(--primary-text); }
+  .credit { margin-top: 24px; padding-top: 12px; border-top: 2px solid var(--line); }
+  .credit .speak { margin-top: 8px; }
+  .credit a { color: var(--primary); overflow-wrap: anywhere; }
   .done h2 { font-size: 1.35em; }
   .footer { margin-top: 32px; font-size: 0.85em; color: var(--muted); }
 </style>
@@ -437,6 +440,17 @@
   </section>
 
   <p class="footer">⟦書|か⟧いてもらった⟦内容|ないよう⟧は、ワークショップの⟦連絡|れんらく⟧と⟦準備|じゅんび⟧だけに⟦使|つか⟧います。</p>
+
+  <!-- ===== 主催・協力 ===== -->
+  <footer class="credit" data-speak="credit">
+    <dl>
+      <dt>⟦主催|しゅさい⟧</dt>
+      <dd>⟦村上|むらかみ⟧⟦美樹|みき⟧<br><span class="nospeak">web：<a href="https://murakamimiki.com/" target="_blank" rel="noopener">https://murakamimiki.com/</a></span></dd>
+      <dt>⟦協力|きょうりょく⟧</dt>
+      <dd>⟦一般社団法人|いっぱんしゃだんほうじん⟧⟪HAPS|ハップス⟫<br>⟦公益財団法人|こうえきざいだんほうじん⟧ハーモニック⟦伊藤財団|いとうざいだん⟧</dd>
+    </dl>
+    <button type="button" class="speak" data-audio="credit"></button>
+  </footer>
 </main>
 
 <script>
